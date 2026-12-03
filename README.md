@@ -49,14 +49,14 @@ Projeto prático em grupo: *Desenvolvimento de Aplicativo Mobile Full Stack* (te
 
 ## 👥 Equipe
 
-| Nome | GitHub | Backend (API) | Aplicativo mobile |
-| ---- | ------ | ------------- | ----------------- |
-| Alexandre | [@Alexandre13444](https://github.com/Alexandre13444) | Testes e documentação | 🔲 |
-| Gustavo Rodrigues | [@Guxzz0](https://github.com/Guxzz0) | Mensagens e conversas | 🔲 |
-| João Victor | [@joaolindberg](https://github.com/joaolindberg) | Solicitações de adoção | 🔲 |
-| José Miguel | [@mcorreiad](https://github.com/mcorreiad) | Anúncios | 🔲 |
-| José Rodrigo | [@Rodriguinn](https://github.com/Rodriguinn) | Login e cadastro | 🔲 |
-| Marco Bittencourt | [@MarcoBittencourt](https://github.com/MarcoBittencourt) | Classes e categorias de animal | 🔲 |
+| Nome | GitHub | Aplicativo mobile |
+| ---- | ------ | ----------------- |
+| Alexandre | [@Alexandre13444](https://github.com/Alexandre13444) | Testes e documentação |
+| Gustavo Rodrigues | [@Guxzz0](https://github.com/Guxzz0) | Mensagens e conversas |
+| João Victor | [@joaolindberg](https://github.com/joaolindberg) | Solicitações de adoção |
+| José Miguel | [@mcorreiad](https://github.com/mcorreiad) | Anúncios |
+| José Rodrigo | [@Rodriguinn](https://github.com/Rodriguinn) | Login e cadastro |
+| Marco Bittencourt | [@MarcoBittencourt](https://github.com/MarcoBittencourt) | Classes e categorias de animal |
 
 O detalhamento individual está em [Relatório de participação](#-relatório-de-participação).
 
@@ -501,14 +501,14 @@ Descreva como o app foi testado: dispositivos ou emuladores usados, fluxos testa
 
 Descreva o que cada integrante desenvolveu, com os arquivos principais e uma funcionalidade que consiga demonstrar e explicar.
 
-| Integrante | Atividades no backend | Atividades no app mobile | Arquivos principais |
-| ---------- | --------------------- | ------------------------ | ------------------- |
-| Alexandre | Testes da API (coleção Postman) e documentação | 🔲 | 🔲 |
-| Gustavo Rodrigues | Mensagens e conversas | 🔲 | 🔲 |
-| João Victor | Solicitações de adoção | 🔲 | 🔲 |
-| José Miguel | Anúncios | 🔲 | 🔲 |
-| José Rodrigo | Login e cadastro | 🔲 | 🔲 |
-| Marco Bittencourt | Classes e categorias de animal | 🔲 | 🔲 |
+| Integrante | Atividades no app mobile | Arquivos principais |
+| ---------- | ------------------------ | ------------------- |
+| Alexandre | Testes do App e documentação | Readme.md |
+| Gustavo Rodrigues | Mensagens e conversas | ConversaScreen.js |
+| João Victor | Solicitações de adoção | SolicitacoesScreen.js |
+| José Miguel | Anúncios | CriarEditarAnuncioScreen.js |
+| José Rodrigo | Login e cadastro | CadastroUsuario.js |
+| Marco Bittencourt | Classes e categorias de animal | ViaCepService.js |
 
 ---
 ---
