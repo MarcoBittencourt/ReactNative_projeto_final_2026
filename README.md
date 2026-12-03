@@ -54,7 +54,7 @@ Projeto prático em grupo: *Desenvolvimento de Aplicativo Mobile Full Stack* (te
 | Alexandre | [@Alexandre13444](https://github.com/Alexandre13444) | Testes e documentação | 🔲 |
 | Gustavo Rodrigues | [@Guxzz0](https://github.com/Guxzz0) | Mensagens e conversas | 🔲 |
 | João Victor | [@joaolindberg](https://github.com/joaolindberg) | Solicitações de adoção | 🔲 |
-| José Miguel | [@miguelcorread](https://github.com/miguelcorread) | Anúncios | 🔲 |
+| José Miguel | [@mcorreiad](https://github.com/miguelcorread) | Anúncios | 🔲 |
 | José Rodrigo | [@Rodriguinn](https://github.com/Rodriguinn) | Login e cadastro | 🔲 |
 | Marco Bittencourt | [@MarcoBittencourt](https://github.com/MarcoBittencourt) | Classes e categorias de animal | 🔲 |
 
