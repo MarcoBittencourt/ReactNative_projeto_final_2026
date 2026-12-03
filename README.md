@@ -1,0 +1,1 @@
+# ReactNative_projeto_final_2026
