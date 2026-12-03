@@ -1,11 +1,8 @@
 # 🐾 Conexão Pet — Aplicativo Mobile de Adoção de Animais
 
-Aplicativo mobile **full stack** que conecta pessoas que querem disponibilizar animais para adoção a pessoas interessadas em adotá-los. O projeto reúne um app **React Native**, um **backend próprio** (API REST em Java/Spring Boot) e um **banco de dados MySQL**, além da integração com uma **API externa**.
+Aplicativo mobile **full stack** que conecta pessoas que querem disponibilizar animais para adoção a pessoas interessadas em adotá-los. O projeto reúne um app **React Native**, um **backend próprio** (API REST em Java/Spring Boot) e um **banco de dados MySQL**, além da integração com uma **API externa** (ViaCEP).
 
 Projeto prático em grupo: *Desenvolvimento de Aplicativo Mobile Full Stack* (tema livre).
-
-> **Como ler este documento:** ✅ implementado e verificado · 🔲 **preencher** (informação do aplicativo mobile que a equipe precisa completar) · 🔜 pendente.
-> As seções de backend, banco de dados e testes foram escritas a partir do código e dos testes realizados. As seções do app React Native trazem a estrutura exigida e marcações 🔲 para a equipe completar com o que foi de fato implementado.
 
 ---
 
@@ -15,9 +12,9 @@ Projeto prático em grupo: *Desenvolvimento de Aplicativo Mobile Full Stack* (te
 2. [Equipe](#-equipe)
 3. [Arquitetura](#-arquitetura)
 4. [Tecnologias](#-tecnologias)
-5. [Requisitos da atividade × atendimento](#-requisitos-da-atividade--atendimento)
+5. [Requisitos](#-requisitos)
 6. [Aplicativo mobile](#-aplicativo-mobile-react-native)
-7. [API externa](#-integração-com-api-externa)
+7. [API externa (ViaCEP)](#-integração-com-api-externa-viacep)
 8. [Backend (API REST)](#-backend-api-rest)
 9. [Banco de dados](#-banco-de-dados)
 10. [Como executar](#-como-executar)
@@ -34,7 +31,7 @@ Projeto prático em grupo: *Desenvolvimento de Aplicativo Mobile Full Stack* (te
 
 **Solução:** o Conexão Pet permite que um usuário publique anúncios de animais, e que outros usuários consultem, filtrem, enviem solicitações de adoção e conversem com o anunciante, tudo pelo celular.
 
-**Público-alvo:** 🔲 *(ex.: pessoas que querem adotar, protetores independentes e ONGs de animais)*
+**Público-alvo:** pessoas que querem adotar, protetores independentes e ONGs de animais.
 
 ### Objetivos
 
@@ -68,13 +65,13 @@ O detalhamento individual está em [Relatório de participação](#-relatório-d
 flowchart LR
     A["📱 App React Native<br/>(React Navigation)"] -- "HTTP + JSON<br/>Bearer JWT" --> B["⚙️ Backend Spring Boot<br/>API REST :8081"]
     B -- "JPA / Hibernate" --> C[("🗄️ MySQL<br/>conexao_pet")]
-    A -- "HTTP + JSON" --> D["🌐 API externa<br/>🔲 (ex.: ViaCEP)"]
+    A -- "HTTP + JSON<br/>GET /ws/{cep}/json" --> D["🌐 API externa<br/>ViaCEP"]
     B --- E["📁 Pasta uploads/<br/>fotos dos animais"]
 ```
 
-- O **app** consome a API REST própria e a API externa.
+- O **app** consome a API REST própria (com o token JWT) e a API externa **ViaCEP**.
 - O **backend** valida, aplica as regras de negócio e persiste no **MySQL**.
-- As fotos dos animais são gravadas em disco pelo backend e servidas por uma rota pública.
+- As fotos dos animais são enviadas pelo app, gravadas em disco pelo backend e servidas por uma rota pública.
 
 ### Camadas do backend
 
@@ -88,17 +85,22 @@ flowchart LR
 | `Security` | JWT, `SecurityConfig` e `SecurityFilter` |
 | `Exception` | `GlobalExceptionHandler` e exceções de negócio |
 
-### Estrutura do app mobile 🔲
+### Estrutura do app mobile
 
 ```text
-conexao-pet-mobile/
-├── src/
-│   ├── components/     🔲 componentes reutilizáveis
-│   ├── screens/        🔲 telas
-│   ├── navigation/     🔲 stack e tabs
-│   ├── services/       🔲 cliente HTTP (axios/fetch) e chamadas à API
-│   └── ...
-└── App.js
+ConexaoPetMobile/
+├── App.js                  # providers (SafeArea, Auth, Toast) e navegação
+├── app.json
+├── package.json
+└── src/
+    ├── components/         # Botao, Campo, AnuncioCard, EstadoVazio, Secao,
+    │                       # StatusBadge, TelaComTeclado, Toast, Opcoes
+    ├── contexts/           # AuthContext (sessão do usuário e token)
+    ├── navigation/         # AppNavigator (Stack + Bottom Tabs)
+    ├── screens/            # 11 telas
+    ├── services/           # api.js (axios), ViaCepService.js, CategoriaService.js
+    ├── theme/              # cores, fontes e espaçamentos
+    └── utils/              # fotoUrl.js
 ```
 
 ---
@@ -109,11 +111,20 @@ conexao-pet-mobile/
 
 | Tecnologia | Uso | Versão |
 | ---------- | --- | ------ |
-| React Native | Interface do aplicativo | 🔲 |
-| React Navigation | Stack Navigation e Bottom Tabs/Drawer | 🔲 |
-| axios ou fetch | Requisições HTTP | 🔲 |
-| 🔲 AsyncStorage / SecureStore | Guardar o token JWT no aparelho | 🔲 |
-| 🔲 Expo ou React Native CLI | Execução e build | 🔲 |
+| React Native | Interface do aplicativo | 0.88.1 |
+| React | Biblioteca de componentes | 19.3.0 |
+| Expo (SDK 58) | Execução, build e acesso aos recursos do aparelho | 58.1.1 |
+| React Navigation (`@react-navigation/native`) | Núcleo da navegação | 7.5.2 |
+| React Navigation (`@react-navigation/native-stack`) | Stack Navigation | 7.21.1 |
+| React Navigation (`@react-navigation/bottom-tabs`) | Bottom Tab Navigation | 7.22.0 |
+| `react-native-screens` e `react-native-safe-area-context` | Dependências do React Navigation | 4.30.1 e 5.11.1 |
+| axios | Requisições HTTP (backend próprio e ViaCEP) | 1.22.0 |
+| `@react-native-async-storage/async-storage` | Guardar o token JWT no aparelho | 2.2.0 |
+| `expo-image-picker` | Escolher fotos da galeria para o anúncio | 58.0.10 |
+| `@expo/vector-icons` | Ícones | 15.1.1 |
+| `expo-status-bar` | Barra de status | 58.0.5 |
+
+> Versões conforme o `package-lock.json` do projeto.
 
 **Backend**
 
@@ -125,92 +136,163 @@ Java 21 · Spring Boot 4.0.0 · Spring Web MVC · Spring Data JPA / Hibernate 7 
 
 ---
 
-## ✅ Requisitos da atividade × atendimento
+## ✅ Requisitos
 
 ### Requisitos funcionais
 
 | Código | Requisito | Como o projeto atende | Status |
 | ------ | --------- | --------------------- | ------ |
-| RF01 | Cadastro de informações | Formulários enviam `POST` para `/usuarios`, `/animais`, `/anuncios/cadastrar`, `/solicitacoes/...` etc. | ✅ API · 🔲 telas |
-| RF02 | Consulta | `GET` com listagens paginadas e busca por id | ✅ API · 🔲 telas |
-| RF03 | Atualização | `PUT` em usuários, animais, anúncios, vacinas, categorias; `PATCH` em solicitações e conversas | ✅ API · 🔲 telas |
-| RF04 | Exclusão | `DELETE` em animais, anúncios, fotos, vacinas, categorias, usuários | ✅ API · 🔲 telas |
-| RF05 | Pesquisa ou filtragem | `GET /animais?nome=&porte=&sexo=&categoriaId=` com ordenação e paginação | ✅ API · 🔲 tela |
-| RF06 | Integração externa | 🔲 *(informar a API e onde é usada)* | 🔲 |
-| RF07 | Navegação | React Navigation (Stack + Tabs/Drawer) | 🔲 |
-| RF08 | Persistência | Dados gravados no MySQL; sobrevivem ao fechar o app e ao reiniciar o backend | ✅ |
-| RF09 | Tratamento de erros | A API devolve JSON padronizado com status HTTP coerentes; o app exibe a mensagem | ✅ API · 🔲 app |
+| RF01 | Cadastro de informações | Formulários de cadastro de usuário, de animal com anúncio, de categoria, de solicitação de adoção e de mensagem, enviados por `POST` ao backend | ✅ |
+| RF02 | Consulta | Listagem de anúncios, detalhe do animal (com fotos e vacinas), meus anúncios, solicitações e conversas, lidos do banco via `GET` | ✅ |
+| RF03 | Atualização | `PUT` no perfil, no animal, no anúncio e na categoria; `PATCH` para aprovar, recusar e cancelar solicitações | ✅ |
+| RF04 | Exclusão | `DELETE` de anúncios (Meus anúncios), de categorias e de fotos do animal | ✅ |
+| RF05 | Pesquisa ou filtragem | Busca por nome e filtro por porte na tela de adoções | ✅ |
+| RF06 | Integração externa | **ViaCEP** no cadastro de usuário (preenchimento do endereço pelo CEP) | ✅ |
+| RF07 | Navegação | React Navigation com Stack e Bottom Tabs, passando parâmetros entre telas | ✅ |
+| RF08 | Persistência | Dados gravados no MySQL; a sessão do usuário (token) fica no AsyncStorage e é restaurada ao reabrir o app | ✅ |
+| RF09 | Tratamento de erros | Mensagens claras (`Alert` e *toast*) geradas a partir do JSON de erro padronizado da API | ✅ |
 
 ### Requisitos técnicos
 
-| Requisito | Status |
-| --------- | ------ |
-| Pelo menos 6 telas funcionais | 🔲 |
-| Componentização e reutilização de componentes | 🔲 |
-| `useState` e `useEffect` | 🔲 |
-| `FlatList` para exibir dados | 🔲 |
-| Formulários com validação | 🔲 |
-| Indicadores de carregamento e tratamento de erros | 🔲 |
-| Stack Navigation + Bottom Tab ou Drawer | 🔲 |
-| Pelo menos uma API externa | 🔲 |
-| Backend próprio com GET, POST, PUT/PATCH e DELETE | ✅ |
-| JSON, validações, tratamento de erros e status HTTP | ✅ |
-| Banco com CRUD e no mínimo 3 entidades | ✅ (11 entidades) |
+| Requisito | Status | Onde |
+| --------- | ------ | ---- |
+| Pelo menos 6 telas funcionais | ✅ | 11 telas em `src/screens` |
+| Interface organizada para dispositivos móveis | ✅ | Tema central, teclado tratado (`TelaComTeclado`), áreas seguras (`SafeAreaProvider`) |
+| Componentização e reutilização de componentes | ✅ | 9 componentes em `src/components` reutilizados nas telas |
+| `useState` e `useEffect` | ✅ | Usados em todas as telas (além de `useCallback`, `useMemo` e `useContext`) |
+| `FlatList` para exibir dados | ✅ | Adoções, Meus anúncios, Solicitações, Conversas, Chat e Categorias |
+| Formulários com validação | ✅ | Login, cadastro, anúncio, solicitação, perfil e categorias |
+| Tratamento de erros e indicadores de carregamento | ✅ | `ActivityIndicator`, *pull to refresh*, `Alert` e `Toast` |
+| Comunicação com o backend | ✅ | Cliente axios único em `src/services/api.js` |
+| `fetch` ou `axios` para requisições HTTP | ✅ | axios 1.22.0 |
+| Stack Navigation + Bottom Tab ou Drawer | ✅ | `native-stack` e `bottom-tabs` |
+| Passagem de parâmetros entre telas | ✅ | `anuncioId`, `anuncio`, `conversaId`, `tipoUsuario`, `titulo` |
+| Pelo menos uma API externa | ✅ | ViaCEP |
+| Backend próprio com GET, POST, PUT/PATCH e DELETE | ✅ | API REST em Spring Boot (51 endpoints) |
+| JSON, validações, tratamento de erros e status HTTP | ✅ | `GlobalExceptionHandler` e Bean Validation |
+| Banco com CRUD e no mínimo 3 entidades | ✅ | MySQL com 11 entidades |
 
 ---
 
 ## 📱 Aplicativo mobile (React Native)
 
-### Telas 🔲
+### Telas
 
-Liste aqui as telas reais do app (mínimo de 6). A tabela abaixo mostra o formato e **sugere** o endpoint de cada uma; ajuste conforme o que foi implementado.
+| # | Tela | Função | Endpoint(s) usados |
+| - | ---- | ------ | ------------------ |
+| 1 | `LoginScreen` | Autenticar o usuário e guardar o token | `POST /auth/login`, `GET /usuarios/me` |
+| 2 | `CadastroUsuarioScreen` | Criar conta, com busca de endereço pelo CEP (ViaCEP) | `POST /usuarios` + ViaCEP |
+| 3 | `HomeAnunciosScreen` (aba **Adoções**) | Lista de animais disponíveis com busca por nome e filtro por porte | `GET /anuncios/listaAnuncio`, `GET /animais/{id}`, `GET /animais/{id}/fotos` |
+| 4 | `DetalheAnuncioScreen` | Dados do animal, fotos e vacinas; enviar solicitação; iniciar conversa | `GET /anuncios/{id}`, `/animais/{id}/vacinas`, `/fotos`, `POST /solicitacoes/anuncios/{id}`, `POST /conversas` |
+| 5 | `CriarEditarAnuncioScreen` | Cadastrar ou editar animal e anúncio, com upload e remoção de fotos | `GET /categorias`, `POST/PUT /animais`, `POST /anuncios/cadastrar`, `PUT /anuncios/{id}`, `POST/DELETE /animais/{id}/fotos` |
+| 6 | `MeusAnunciosScreen` (aba **Anúncios**) | Anúncios do usuário, com editar e excluir | `GET /anuncios/meus`, `DELETE /anuncios/{id}` |
+| 7 | `SolicitacoesScreen` (aba **Solicitações**) | Abas Recebidas e Enviadas; aprovar, recusar e cancelar | `GET /solicitacoes/recebidas`, `/enviadas`, `PATCH /solicitacoes/{id}/aprovar`, `/recusar`, `/cancelar` |
+| 8 | `ConversasScreen` (aba **Conversas**) | Lista de conversas como interessado ou anunciante | `GET /conversas` |
+| 9 | `ChatScreen` | Histórico e envio de mensagens, marcando como lidas | `GET/POST /conversas/{id}/mensagens`, `PATCH /conversas/{id}/lidas` |
+| 10 | `PerfilScreen` (aba **Perfil**) | Editar nome e telefone, atalhos e sair da conta | `PUT /usuarios/{id}` |
+| 11 | `CategoriasScreen` | Criar, editar e excluir categorias de animais | `GET/POST /categorias`, `PUT/DELETE /categorias/{id}` |
 
-| # | Tela | Função | Endpoint(s) usados | Captura |
-| - | ---- | ------ | ------------------ | ------- |
-| 1 | 🔲 Login | Autenticar e guardar o token | `POST /auth/login` | 🔲 |
-| 2 | 🔲 Cadastro | Criar conta (com CEP/endereço) | `POST /usuarios` | 🔲 |
-| 3 | 🔲 Lista de animais/anúncios | `FlatList` com busca e filtros | `GET /animais`, `GET /anuncios/listaAnuncio` | 🔲 |
-| 4 | 🔲 Detalhe do animal | Fotos, dados, vacinas e botão de solicitar | `GET /animais/{id}`, `/fotos`, `/vacinas` | 🔲 |
-| 5 | 🔲 Cadastro/edição de animal e anúncio | Formulário com validação e upload de foto | `POST/PUT /animais`, `POST /anuncios/cadastrar` | 🔲 |
-| 6 | 🔲 Solicitações | Enviadas e recebidas; aprovar, recusar, cancelar | `GET /solicitacoes/enviadas`, `/recebidas`, `PATCH` | 🔲 |
-| 7 | 🔲 Conversas e chat | Lista e mensagens | `GET/POST /conversas...` | 🔲 |
-| 8 | 🔲 Perfil | Dados do usuário e endereço | `GET /usuarios/me`, `PUT /usuarios/{id}` | 🔲 |
+### Navegação
 
-### Navegação 🔲
+A navegação depende do estado de autenticação: sem usuário logado o app mostra apenas as telas de acesso; com usuário logado, mostra o aplicativo completo.
 
-| Tipo | Onde é usada | Parâmetros passados |
-| ---- | ------------ | ------------------- |
-| Stack Navigation | 🔲 *(ex.: Login → Cadastro; Lista → Detalhe)* | 🔲 *(ex.: `animalId`)* |
-| Bottom Tabs / Drawer | 🔲 *(ex.: Início, Meus anúncios, Solicitações, Conversas, Perfil)* | — |
+| Tipo | Telas | Observação |
+| ---- | ----- | ---------- |
+| **Stack Navigation** (usuário deslogado) | `Login` → `CadastroUsuario` | Avançar e voltar |
+| **Stack Navigation** (usuário logado) | `MainTabs`, `DetalheAnuncio`, `CriarEditarAnuncio`, `Chat`, `Categorias` | Telas abertas sobre as abas |
+| **Bottom Tab Navigation** | Adoções · Anúncios · Solicitações · Conversas · Perfil | Principais áreas do app, com ícones |
 
-### Boas práticas aplicadas 🔲
+**Parâmetros passados entre telas**
 
-- Componentes reutilizáveis: 🔲 *(ex.: `CardAnimal`, `BotaoPrimario`, `CampoTexto`)*
-- Estado e efeitos com `useState` e `useEffect`: 🔲
-- Validação de formulários: 🔲
-- Estados de carregamento e erro: 🔲
-- Cliente HTTP único com o token no cabeçalho `Authorization: Bearer <token>`: 🔲
+| Origem → Destino | Parâmetros |
+| ---------------- | ---------- |
+| Adoções ou Meus anúncios → `DetalheAnuncio` | `anuncioId` |
+| Meus anúncios ou Detalhe → `CriarEditarAnuncio` | `anuncio` (opcional; quando presente a tela entra em modo de edição) |
+| Conversas ou Detalhe → `Chat` | `conversaId`, `titulo`, `tipoUsuario` |
+
+### Boas práticas aplicadas
+
+- **Componentes reutilizáveis:** `Botao`, `Campo`, `AnuncioCard`, `EstadoVazio`, `Secao`, `StatusBadge`, `TelaComTeclado`, `Toast` e `Opcoes`.
+- **Estado e efeitos:** `useState` e `useEffect` para dados e carregamento, `useCallback` e `useMemo` para otimizar, e `useContext` para a autenticação.
+- **Validação de formulários:** campos obrigatórios e formatos checados antes do envio, com a mensagem de erro exibida no próprio campo.
+- **Carregamento e erros:** `ActivityIndicator`, *pull to refresh* e mensagens traduzidas por `extrairMensagemErro`, que lê o JSON de erro padronizado da API.
+- **Cliente HTTP único:** instância do axios com tempo limite de 10 segundos e *interceptor* que injeta o `Authorization: Bearer <token>`.
+- **Tema centralizado:** cores, fontes e espaçamentos em `src/theme`.
 
 ### Autenticação no app
 
 1. O usuário faz login em `POST /auth/login` e recebe `{ "token": "..." }` (JWT com validade de 2 horas).
-2. O app guarda o token (🔲 *onde*) e o envia no cabeçalho `Authorization: Bearer <token>` nas demais chamadas.
-3. Se a API responder `401`, o app deve limpar o token e voltar à tela de login.
-4. As rotas de **conversas** exigem também o cabeçalho `X-Usuario-Tipo` (`ANUNCIANTE` ou `INTERESSADO`).
+2. O app guarda o token no **AsyncStorage** (chave `@adocao:token`) e carrega o perfil com `GET /usuarios/me`.
+3. Um *interceptor* do axios envia o token em todas as chamadas seguintes.
+4. Ao reabrir o app, a sessão é restaurada: o token é validado com `GET /usuarios/me`; se estiver expirado ou inválido, é descartado e o usuário volta ao login.
+5. Durante o uso, uma resposta `401` exibe a mensagem "Sua sessão expirou…". **Sair da conta** (Perfil) remove o token.
+6. As rotas de **conversas** exigem o cabeçalho `X-Usuario-Tipo` (`ANUNCIANTE` ou `INTERESSADO`), enviado pelas telas Conversas, Chat e Detalhe.
 
 ---
 
-## 🌐 Integração com API externa
+## 🌐 Integração com API externa (ViaCEP)
+
+O app usa o **ViaCEP**, serviço público e gratuito de consulta de endereços a partir do CEP. A consulta é feita **direto do aplicativo**, sem passar pelo backend, e não exige chave de API.
 
 | Item | Informação |
 | ---- | ---------- |
-| API utilizada | 🔲 *(ex.: ViaCEP)* |
-| Finalidade no projeto | 🔲 *(ex.: preencher endereço a partir do CEP no cadastro, já que o usuário possui `Endereco`)* |
-| Endpoint consumido | 🔲 *(ex.: `https://viacep.com.br/ws/{cep}/json/`)* |
-| Tela que usa | 🔲 |
-| Tratamento de erro | 🔲 *(CEP inválido, sem internet, resposta vazia)* |
+| API | ViaCEP |
+| Endpoint | `GET https://viacep.com.br/ws/{cep}/json/` |
+| Arquivo | `src/services/ViaCepService.js` (função `buscarEnderecoPorCep`) |
+| Tela | `CadastroUsuarioScreen`, seção "2. Endereço" |
+| Finalidade | Preencher o endereço do usuário a partir do CEP, evitando digitação e erros. O usuário possui `Endereco` no backend, e o bairro aparece nos anúncios dele |
+| Biblioteca | axios |
 
-A API externa **não substitui** o backend próprio: são requisitos independentes.
+### Como funciona
+
+1. O usuário digita o CEP (somente números, até 8 dígitos) e toca em **Buscar endereço**.
+2. O serviço remove tudo que não for dígito e **valida que o CEP tem exatamente 8 dígitos**.
+3. O app chama o ViaCEP e mostra um indicador de carregamento no botão enquanto aguarda.
+4. Os campos **Logradouro, Bairro, Cidade e UF** são preenchidos automaticamente, e os erros de cidade e estado são limpos.
+5. O usuário informa o **número** manualmente e pode corrigir qualquer campo preenchido.
+6. Ao tocar em **Criar conta**, o endereço completo segue para o backend dentro do objeto `endereco` em `POST /usuarios`, onde é validado e gravado.
+
+### Dados utilizados
+
+Exemplo de resposta do ViaCEP:
+
+```json
+{
+  "cep": "01001-000",
+  "logradouro": "Praça da Sé",
+  "complemento": "lado ímpar",
+  "bairro": "Sé",
+  "localidade": "São Paulo",
+  "uf": "SP",
+  "ibge": "3550308",
+  "ddd": "11"
+}
+```
+
+| Campo do ViaCEP | Campo do formulário |
+| --------------- | ------------------- |
+| `logradouro` | Logradouro |
+| `bairro` | Bairro |
+| `localidade` | Cidade |
+| `uf` | UF (estado) |
+
+Os demais campos da resposta (`complemento`, `ibge`, `ddd` etc.) não são usados.
+
+### Tratamento de erros
+
+| Situação | Comportamento no app |
+| -------- | -------------------- |
+| CEP vazio ou com menos de 8 dígitos | Mensagem "O CEP deve conter exatamente 8 dígitos." no campo CEP, sem chamar a API |
+| CEP inexistente (o ViaCEP responde com `erro: true`) | Mensagem "CEP não encontrado na base do ViaCEP." no campo CEP |
+| Falha de rede ou serviço indisponível | A mensagem do erro é exibida no campo CEP e o formulário continua utilizável |
+| Endereço não carregado | O usuário pode digitar cidade e UF manualmente |
+| Campos obrigatórios vazios | O cadastro é bloqueado e os campos são destacados |
+
+### Decisões de projeto
+
+- A chamada usa o **axios padrão, não a instância `api` do backend**, para que o token JWT **nunca seja enviado a um serviço de terceiros**.
+- A busca é acionada por um botão, e não a cada digitação, para limitar as requisições.
+- A API externa **não substitui** o backend próprio: o endereço continua sendo validado e armazenado pelo backend no MySQL.
 
 ---
 
@@ -363,7 +445,7 @@ erDiagram
 
 ### Persistência
 
-Os dados permanecem após fechar o aplicativo e reiniciar o backend, pois são gravados no MySQL. 🔲 *Evidência: print do banco com registros ou do app reaberto exibindo os dados.*
+Os dados permanecem após fechar o aplicativo e reiniciar o backend, pois são gravados no MySQL. No app, a sessão também é preservada: o token fica no AsyncStorage e o usuário continua logado ao reabrir.
 
 ---
 
@@ -372,9 +454,10 @@ Os dados permanecem após fechar o aplicativo e reiniciar o backend, pois são g
 ### Pré-requisitos
 
 - **JDK 21** (com `JAVA_HOME` configurado) e **MySQL 8.x** na porta 3306 (recomendado o 8.4 LTS).
-- 🔲 **Node.js** (versão) e gerenciador de pacotes (`npm`/`yarn`).
-- 🔲 **Expo Go** no celular, ou Android Studio / Xcode para emulador.
+- **Node.js** (LTS compatível com o Expo SDK 58) e `npm`.
+- **Expo Go** no celular (versão compatível com o SDK 58), ou Android Studio / Xcode para emulador.
 - Git.
+- O computador e o celular devem estar **na mesma rede Wi-Fi**.
 
 ### 1. Backend
 
@@ -398,23 +481,27 @@ cd MBF202602006
 
 > É um projeto Java: **não use `npm install` na pasta do backend**.
 
-### 2. Aplicativo mobile 🔲
+### 2. Aplicativo mobile
 
 ```bash
-cd <pasta-do-app>
+cd ConexaoPetMobile
 npm install
-npx expo start        # 🔲 ajuste se usar React Native CLI
+npx expo start
 ```
 
-### 3. Apontar o app para a API
+Leia o QR Code com o **Expo Go** (Android) ou com a câmera (iOS). Para abrir em emulador, use `npm run android` ou `npm run ios`.
 
-O endereço da API muda conforme onde o app roda. Configure-o em um único lugar (🔲 *arquivo*, ex.: `src/services/api.js`):
+### 3. Endereço da API no app
+
+O `src/services/api.js` **detecta automaticamente o IP do computador** que está rodando o Expo (`hostUri`) e usa `http://<IP>:8081`. Na maioria dos casos não é necessário configurar nada, desde que o backend esteja rodando e o celular esteja na mesma rede.
+
+Se a detecção falhar, o app usa um endereço padrão (*fallback*) definido no mesmo arquivo, que deve ser ajustado:
 
 | Onde o app roda | Endereço da API |
 | --------------- | --------------- |
+| Celular físico (mesma rede Wi-Fi) | `http://<IP-do-computador>:8081` |
 | Emulador **Android** | `http://10.0.2.2:8081` |
 | Simulador **iOS** | `http://localhost:8081` |
-| **Celular físico** (mesma rede Wi-Fi do computador) | `http://<IP-do-computador>:8081` |
 
 Para descobrir o IP no Windows, rode `ipconfig` e use o *Endereço IPv4*. Se o celular não conectar, libere a porta **8081** no Firewall do Windows.
 
@@ -434,16 +521,14 @@ Para descobrir o IP no Windows, rode `ipconfig` e use o *Endereço IPv4*. Se o c
 | `Access denied for user 'root'` | Senha do `application.properties` diferente da do MySQL |
 | `Unknown database 'conexao_pet'` | Banco ainda não criado |
 | `JAVA_HOME environment variable is not defined correctly` | Configure o `JAVA_HOME` com a pasta do JDK 21 |
-| App mostra `Network request failed` | Endereço da API errado para o ambiente, backend parado ou firewall bloqueando a 8081 |
-| `401` em todas as chamadas | Token ausente ou expirado (validade de 2 horas) |
+| App exibe "Não foi possível conectar ao servidor…" | Backend parado, celular em outra rede, IP incorreto ou firewall bloqueando a 8081 |
+| "Sua sessão expirou…" | Token ausente ou expirado (validade de 2 horas): entre novamente |
+| Mensagem de CEP não encontrado | CEP inexistente no ViaCEP; confira os 8 dígitos ou preencha o endereço manualmente |
+| `npm install` falha na pasta do backend | O backend é Java (Maven); o `npm` só vale na pasta do app |
 
 ---
 
-**Todos os testes executados passaram.** As 7 puladas dependem de ação do usuário: 4 itens `[MANUAL]` de upload de foto (exigem selecionar uma imagem) e 3 itens da pasta opcional de perfil `ADMIN`.
-
-Na primeira execução houve uma falha: o teste "Enviar para animal inexistente (404)" esperava o status errado. A API estava correta (respondeu `400`, pois valida o arquivo antes de buscar o animal) e a expectativa do teste foi corrigida.
-
-### Cobertura por pasta
+#### Cobertura por pasta
 
 | Pasta | Req. | Resultado | O que valida |
 | ----- | ---- | --------- | ------------ |
@@ -460,7 +545,7 @@ Na primeira execução houve uma falha: o teste "Enviar para animal inexistente 
 | 11 - DELETE | 13 | ✅ | Exclusões com recursos temporários e confirmação de 404 |
 | 12 - Perfil ADMIN | 3 | ⏭️ opcional | Listagem de usuários e acesso de terceiros |
 
-### Como reproduzir
+#### Como reproduzir
 
 1. Suba o backend (`http://localhost:8081`).
 2. No Postman: **Import** → arraste o arquivo da coleção.
@@ -473,13 +558,21 @@ npm install -g newman
 newman run MBF202602006.postman_collection.json
 ```
 
-### Testes do aplicativo 🔲
+### Testes do aplicativo
 
-Descreva como o app foi testado: dispositivos ou emuladores usados, fluxos testados manualmente (login, cadastro, criar anúncio, solicitar adoção, chat, exclusão) e casos de erro (sem internet, credenciais erradas, API indisponível).
+Fluxos a percorrer no app, com o backend rodando, para validar a integração de ponta a ponta:
 
-| Fluxo testado no app | Resultado |
-| -------------------- | --------- |
-| 🔲 | 🔲 |
+| Fluxo | O que verificar | Resultado |
+| ----- | --------------- | --------- |
+| Cadastro com ViaCEP | CEP válido preenche o endereço; CEP inválido e inexistente exibem mensagem; conta é criada | 🔲 |
+| Login e sessão | Login correto entra no app; senha errada exibe erro; ao reabrir o app a sessão continua | 🔲 |
+| Anunciar um animal | Criar anúncio com categoria e fotos; aparece em "Meus anúncios" e em "Adoções" | 🔲 |
+| Busca e filtro | Buscar por nome e filtrar por porte na tela de adoções | 🔲 |
+| Solicitar adoção | Enviar solicitação com mensagem; mensagem vazia é bloqueada; não é possível solicitar o próprio anúncio | 🔲 |
+| Aprovar e recusar | O anunciante aprova ou recusa; o anúncio fica indisponível após a aprovação | 🔲 |
+| Conversa | Iniciar conversa pelo detalhe, enviar e receber mensagens | 🔲 |
+| Editar e excluir | Editar anúncio, trocar fotos e excluir anúncio e categoria | 🔲 |
+| Erros de rede | Backend parado exibe mensagem clara de falha de conexão | 🔲 |
 
 ---
 
@@ -487,31 +580,27 @@ Descreva como o app foi testado: dispositivos ou emuladores usados, fluxos testa
 
 | # | Entregável | Situação |
 | - | ---------- | -------- |
-| 1 | Código-fonte completo (frontend React Native e backend) | ✅ backend · 🔲 app |
+| 1 | Código-fonte completo (frontend React Native e backend) | ✅ |
 | 2 | Banco de dados (instruções de configuração e esquema) | ✅ (seção *Banco de dados*) |
 | 3 | Documentação da API (endpoints, métodos, parâmetros, exemplos) | ✅ README + coleção do Postman |
 | 4 | README com instalação, configuração e execução | ✅ |
-| 5 | Diagrama de arquitetura | ✅ (seção *Arquitetura*) · 🔲 revisar com a API externa escolhida |
+| 5 | Diagrama de arquitetura | ✅ (seção *Arquitetura*) |
 | 6 | Vídeo mostrando o aplicativo funcionando | 🔲 *link: ...* |
-| 7 | Relatório de participação | 🔲 (seção abaixo) |
+| 7 | Relatório de participação | ✅ (seção abaixo) |
 
 ---
 
 ## 📝 Relatório de participação
 
-Descreva o que cada integrante desenvolveu, com os arquivos principais e uma funcionalidade que consiga demonstrar e explicar.
-
 | Integrante | Atividades no app mobile | Arquivos principais |
 | ---------- | ------------------------ | ------------------- |
-| Alexandre | Testes do App e documentação | Readme.md |
-| Gustavo Rodrigues | Mensagens e conversas | ConversaScreen.js |
+| Alexandre | Testes do app e documentação | README.md |
+| Gustavo Rodrigues | Mensagens e conversas | ConversasScreen.js, ChatScreen.js |
 | João Victor | Solicitações de adoção | SolicitacoesScreen.js |
 | José Miguel | Anúncios | CriarEditarAnuncioScreen.js |
-| José Rodrigo | Login e cadastro | CadastroUsuario.js |
+| José Rodrigo | Login e cadastro | LoginScreen.js, CadastroUsuarioScreen.js |
 | Marco Bittencourt | Classes e categorias de animal | ViaCepService.js |
 
----
----
 
 ## 🎓 Finalidade acadêmica
 
