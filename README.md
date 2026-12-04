@@ -36,7 +36,7 @@ Projeto prático em grupo: *Desenvolvimento de Aplicativo Mobile Full Stack* (te
 ### Objetivos
 
 - Cadastrar e autenticar usuários.
-- Cadastrar animais (com fotos e categorias) e registrar a vacinação de cada um.
+- Cadastrar animais (com fotos e categorias)
 - Criar e gerenciar anúncios de adoção.
 - Permitir solicitações de adoção, com aprovação, recusa e cancelamento.
 - Possibilitar a comunicação entre interessado e anunciante.
@@ -143,7 +143,7 @@ Java 21 · Spring Boot 4.0.0 · Spring Web MVC · Spring Data JPA / Hibernate 7 
 | Código | Requisito | Como o projeto atende | Status |
 | ------ | --------- | --------------------- | ------ |
 | RF01 | Cadastro de informações | Formulários de cadastro de usuário, de animal com anúncio, de categoria, de solicitação de adoção e de mensagem, enviados por `POST` ao backend | ✅ |
-| RF02 | Consulta | Listagem de anúncios, detalhe do animal (com fotos e vacinas), meus anúncios, solicitações e conversas, lidos do banco via `GET` | ✅ |
+| RF02 | Consulta | Listagem de anúncios, detalhe do animal (com fotos), meus anúncios, solicitações e conversas, lidos do banco via `GET` | ✅ |
 | RF03 | Atualização | `PUT` no perfil, no animal, no anúncio e na categoria; `PATCH` para aprovar, recusar e cancelar solicitações | ✅ |
 | RF04 | Exclusão | `DELETE` de anúncios (Meus anúncios), de categorias e de fotos do animal | ✅ |
 | RF05 | Pesquisa ou filtragem | Busca por nome e filtro por porte na tela de adoções | ✅ |
@@ -183,7 +183,7 @@ Java 21 · Spring Boot 4.0.0 · Spring Web MVC · Spring Data JPA / Hibernate 7 
 | 1 | `LoginScreen` | Autenticar o usuário e guardar o token | `POST /auth/login`, `GET /usuarios/me` |
 | 2 | `CadastroUsuarioScreen` | Criar conta, com busca de endereço pelo CEP (ViaCEP) | `POST /usuarios` + ViaCEP |
 | 3 | `HomeAnunciosScreen` (aba **Adoções**) | Lista de animais disponíveis com busca por nome e filtro por porte | `GET /anuncios/listaAnuncio`, `GET /animais/{id}`, `GET /animais/{id}/fotos` |
-| 4 | `DetalheAnuncioScreen` | Dados do animal, fotos e vacinas; enviar solicitação; iniciar conversa | `GET /anuncios/{id}`, `/animais/{id}/vacinas`, `/fotos`, `POST /solicitacoes/anuncios/{id}`, `POST /conversas` |
+| 4 | `DetalheAnuncioScreen` | Dados do animal, fotos; enviar solicitação; iniciar conversa | `GET /anuncios/{id}`, `/fotos`, `POST /solicitacoes/anuncios/{id}`, `POST /conversas` |
 | 5 | `CriarEditarAnuncioScreen` | Cadastrar ou editar animal e anúncio, com upload e remoção de fotos | `GET /categorias`, `POST/PUT /animais`, `POST /anuncios/cadastrar`, `PUT /anuncios/{id}`, `POST/DELETE /animais/{id}/fotos` |
 | 6 | `MeusAnunciosScreen` (aba **Anúncios**) | Anúncios do usuário, com editar e excluir | `GET /anuncios/meus`, `DELETE /anuncios/{id}` |
 | 7 | `SolicitacoesScreen` (aba **Solicitações**) | Abas Recebidas e Enviadas; aprovar, recusar e cancelar | `GET /solicitacoes/recebidas`, `/enviadas`, `PATCH /solicitacoes/{id}/aprovar`, `/recusar`, `/cancelar` |
@@ -310,7 +310,7 @@ Os demais campos da resposta (`complemento`, `ibge`, `ddd` etc.) não são usado
 | Só `ADMIN` | `GET /usuarios` |
 | `ADMIN` ou o próprio usuário | `GET/PUT/DELETE /usuarios/{id}`, `PUT /usuarios/{id}/endereco` |
 
-### Endpoints (51)
+### Endpoints (43)
 
 Listagens paginadas aceitam `page`, `size` e `sort` (ex.: `?page=0&size=10&sort=nome,asc`).
 
@@ -319,10 +319,8 @@ Listagens paginadas aceitam `page`, `size` e `sort` (ex.: `?page=0&size=10&sort=
 | **Auth** | `POST /auth/login` |
 | **Usuários** | `POST /usuarios` · `GET /usuarios` (ADMIN) · `GET /usuarios/me` · `GET/PUT/DELETE /usuarios/{id}` · `PUT /usuarios/{id}/endereco` |
 | **Categorias** | `POST/GET /categorias` · `GET/PUT/DELETE /categorias/{id}` |
-| **Vacinas** | `POST/GET /vacinas` · `GET/PUT/DELETE /vacinas/{id}` |
 | **Animais** | `POST /animais` · `GET /animais?nome=&porte=&sexo=&categoriaId=` · `GET/PUT/DELETE /animais/{id}` |
 | **Fotos** | `POST/GET /animais/{animalId}/fotos` · `GET/DELETE /animais/{animalId}/fotos/{fotoId}` |
-| **Vacinação** | `POST/GET /animais/{animalId}/vacinas` · `PUT/DELETE /animais/{animalId}/vacinas/{id}` · `GET /vacinacoes/vencidas` · `GET /vacinacoes/periodo?inicio=&fim=` |
 | **Anúncios** | `GET /anuncios/listaAnuncio` · `GET /anuncios/{id}` · `GET /anuncios/animal/{idAnimal}` · `GET /anuncios/meus` · `POST /anuncios/cadastrar` · `PUT/DELETE /anuncios/{id}` |
 | **Solicitações** | `POST /solicitacoes/anuncios/{anuncioId}` · `GET /solicitacoes/enviadas` · `GET /solicitacoes/recebidas` · `PATCH /solicitacoes/{id}/aprovar` · `/recusar` · `/cancelar` |
 | **Conversas** | `POST/GET /conversas` · `GET/POST /conversas/{id}/mensagens` · `PATCH /conversas/{id}/lidas` |
@@ -387,7 +385,6 @@ Content-Type: application/json
 - Um anúncio por animal; o animal pode existir sem anúncio.
 - A mensagem da solicitação tem no máximo 200 caracteres.
 - Fotos: JPEG, PNG ou WebP, até 5 MB cada, no máximo 5 por animal.
-- A validade de uma vacina não pode ser anterior à data de aplicação.
 - O dono do anúncio não inicia conversa no próprio anúncio.
 
 ---
@@ -400,9 +397,9 @@ Content-Type: application/json
 CREATE DATABASE IF NOT EXISTS conexao_pet;
 ```
 
-### Entidades (11)
+### Entidades (9)
 
-`Usuario` · `Endereco` · `Animal` · `CategoriaAnimal` · `FotoAnimal` · `Anuncio` · `SolicitacaoAdocao` · `Conversa` · `Mensagem` · `Vacina` · `AnimalVacina` (associativa entre `Animal` e `Vacina`, com data de aplicação e validade).
+`Usuario` · `Endereco` · `Animal` · `CategoriaAnimal` · `FotoAnimal` · `Anuncio` · `SolicitacaoAdocao` · `Conversa` · `Mensagem`
 
 ### Diagrama de entidades
 
@@ -415,8 +412,6 @@ erDiagram
     CATEGORIA_ANIMAL ||--o{ ANIMAL : classifica
     ANIMAL ||--o| ANUNCIO : "é divulgado em"
     ANIMAL ||--o{ FOTO_ANIMAL : tem
-    ANIMAL ||--o{ ANIMAL_VACINA : recebe
-    VACINA ||--o{ ANIMAL_VACINA : aplicada
     ANUNCIO ||--o{ SOLICITACAO_ADOCAO : recebe
     ANUNCIO ||--o{ CONVERSA : origina
     CONVERSA ||--o{ MENSAGEM : contém
@@ -438,9 +433,6 @@ erDiagram
     SOLICITACAO_ADOCAO { bigint id PK
                          string mensagem
                          string status }
-    ANIMAL_VACINA { bigint id PK
-                    date dataAplicacao
-                    date dataValidade }
 ```
 
 ### Persistência
@@ -535,15 +527,13 @@ Para descobrir o IP no Windows, rode `ipconfig` e use o *Endereço IPv4*. Se o c
 | 1 - Auth | 10 | ✅ | Cadastro, duplicidade (409), validação (400), login, JWT, senha errada (401), sem token (401), senha não exposta |
 | 2 - Usuários | 6 | ✅ | `/me`, buscar, atualizar, endereço, permissões (403) |
 | 3 - Categorias | 7 | ✅ | CRUD, paginação, ordenação, validação, 404 |
-| 4 - Vacinas | 5 | ✅ | CRUD, paginação, validação |
-| 5 - Animais | 11 | ✅ | CRUD, filtros combinados, paginação, ordenação, validações, 404 |
-| 6 - Vacinação | 13 | ✅ | Registro, vencidas, período, validações, atualizar, remover |
-| 7 - Anúncios | 15 | ✅ | Cadastro, duplicidade, validações, listagens, permissões (403) |
-| 8 - Conversas | 10 | ✅ | Fluxo interessado × anunciante, leitura, validações |
-| 9 - Solicitações | 28 | ✅ | Envio, duplicidade, permissões, recusar, cancelar, aprovar, anúncio vira indisponível, cancelamento automático |
-| 10 - Fotos | 10 | ✅ | Listagem, validações, 404, leitura pública. Itens manuais ⏭️ |
-| 11 - DELETE | 13 | ✅ | Exclusões com recursos temporários e confirmação de 404 |
-| 12 - Perfil ADMIN | 3 | ⏭️ opcional | Listagem de usuários e acesso de terceiros |
+| 4 - Animais | 11 | ✅ | CRUD, filtros combinados, paginação, ordenação, validações, 404 |
+| 5 - Anúncios | 15 | ✅ | Cadastro, duplicidade, validações, listagens, permissões (403) |
+| 6 - Conversas | 10 | ✅ | Fluxo interessado × anunciante, leitura, validações |
+| 7 - Solicitações | 28 | ✅ | Envio, duplicidade, permissões, recusar, cancelar, aprovar, anúncio vira indisponível, cancelamento automático |
+| 8 - Fotos | 10 | ✅ | Listagem, validações, 404, leitura pública. Itens manuais ⏭️ |
+| 9 - DELETE | 13 | ✅ | Exclusões com recursos temporários e confirmação de 404 |
+| 10 - Perfil ADMIN | 3 | ⏭️ opcional | Listagem de usuários e acesso de terceiros |
 
 #### Como reproduzir
 
