@@ -575,7 +575,7 @@ Fluxos a percorrer no app, com o backend rodando, para validar a integração de
 | 3 | Documentação da API (endpoints, métodos, parâmetros, exemplos) | ✅ README + coleção do Postman |
 | 4 | README com instalação, configuração e execução | ✅ |
 | 5 | Diagrama de arquitetura | ✅ (seção *Arquitetura*) |
-| 6 | Vídeo mostrando o aplicativo funcionando | 🔲 *link: ...* |
+| 6 | Vídeo mostrando o aplicativo funcionando | https://youtu.be/NARhegwY9Vo |
 | 7 | Relatório de participação | ✅ (seção abaixo) |
 
 ---
