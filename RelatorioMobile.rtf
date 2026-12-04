@@ -1,0 +1,650 @@
+{\rtf1\fbidis\ansi\ansicpg1252\deff0\nouicompat\deflang1046{\fonttbl{\f0\fnil\fcharset0 Calibri;}{\f1\fnil\fcharset1 Segoe UI Symbol;}{\f2\fnil Calibri;}{\f3\fnil\fcharset1 Segoe UI Emoji;}{\f4\fnil\fcharset1 Segoe UI Symbol;}{\f5\fnil\fcharset1 Cambria Math;}}
+{\*\generator Riched20 10.0.19041}{\*\mmathPr\mmathFont5\mwrapIndent1440 }\viewkind4\uc1 
+\pard\sa200\sl276\slmult1\f0\fs22\lang22 # \f1\u-10179?\u-9154?\f2  \f0 Conex\'e3o Pet \f2\emdash  Aplicativo Mobile de Ado\f0\'e7\'e3o de Animais\par
+\par
+Aplicativo mobile **full stack** que conecta pessoas que querem disponibilizar animais para ado\'e7\'e3o a pessoas interessadas em adot\'e1-los. O projeto re\'fane um app **React Native**, um **backend pr\'f3prio** (API REST em Java/Spring Boot) e um **banco de dados MySQL**, al\'e9m da integra\'e7\'e3o com uma **API externa** (ViaCEP).\par
+\par
+Projeto pr\'e1tico em grupo: *Desenvolvimento de Aplicativo Mobile Full Stack* (tema livre).\par
+\par
+---\par
+\par
+## \f1\u-10179?\u-9007?\f2  \f0 Sum\'e1rio\par
+\par
+1. [Sobre o projeto](#-sobre-o-projeto)\par
+2. [Equipe](#-equipe)\par
+3. [Arquitetura](#-arquitetura)\par
+4. [Tecnologias](#-tecnologias)\par
+5. [Requisitos](#-requisitos)\par
+6. [Aplicativo mobile](#-aplicativo-mobile-react-native)\par
+7. [API externa (ViaCEP)](#-integra\'e7\'e3o-com-api-externa-viacep)\par
+8. [Backend (API REST)](#-backend-api-rest)\par
+9. [Banco de dados](#-banco-de-dados)\par
+10. [Como executar](#-como-executar)\par
+11. [Testes](#-testes)\par
+12. [Entreg\'e1veis](#-entreg\'e1veis)\par
+13. [Relat\'f3rio de participa\'e7\'e3o](#-relat\'f3rio-de-participa\'e7\'e3o)\par
+14. [Limita\'e7\'f5es conhecidas](#-limita\'e7\'f5es-conhecidas)\par
+\par
+---\par
+\par
+## \f1\u-10179?\u-9012?\f2  \f0 Sobre o projeto\par
+\par
+**Problema:** muitos animais precisam de um lar e muitas pessoas querem adotar, mas falta um canal organizado para os dois lados se encontrarem, conversarem e formalizarem o pedido.\par
+\par
+**Solu\'e7\'e3o:** o Conex\'e3o Pet permite que um usu\'e1rio publique an\'fancios de animais, e que outros usu\'e1rios consultem, filtrem, enviem solicita\'e7\'f5es de ado\'e7\'e3o e conversem com o anunciante, tudo pelo celular.\par
+\par
+**P\'fablico-alvo:** pessoas que querem adotar, protetores independentes e ONGs de animais.\par
+\par
+### Objetivos\par
+\par
+- Cadastrar e autenticar usu\'e1rios.\par
+- Cadastrar animais (com fotos e categorias) e registrar a vacina\'e7\'e3o de cada um.\par
+- Criar e gerenciar an\'fancios de ado\'e7\'e3o.\par
+- Permitir solicita\'e7\'f5es de ado\'e7\'e3o, com aprova\'e7\'e3o, recusa e cancelamento.\par
+- Possibilitar a comunica\'e7\'e3o entre interessado e anunciante.\par
+- Aplicar boas pr\'e1ticas de desenvolvimento e organiza\'e7\'e3o de c\'f3digo.\par
+\par
+---\par
+\par
+## \f1\u-10179?\u-9115?\f2  \f0 Equipe\par
+\par
+| Nome | GitHub | Aplicativo mobile |\par
+| ---- | ------ | ----------------- |\par
+| Alexandre | [@Alexandre13444](https://github.com/Alexandre13444) | Testes e documenta\'e7\'e3o |\par
+| Gustavo Rodrigues | [@Guxzz0](https://github.com/Guxzz0) | Mensagens e conversas |\par
+| Jo\'e3o Victor | [@joaolindberg](https://github.com/joaolindberg) | Solicita\'e7\'f5es de ado\'e7\'e3o |\par
+| Jos\'e9 Miguel | [@mcorreiad](https://github.com/mcorreiad) | An\'fancios |\par
+| Jos\'e9 Rodrigo | [@Rodriguinn](https://github.com/Rodriguinn) | Login e cadastro |\par
+| Marco Bittencourt | [@MarcoBittencourt](https://github.com/MarcoBittencourt) | Classes e categorias de animal |\par
+\par
+O detalhamento individual est\'e1 em [Relat\'f3rio de participa\'e7\'e3o](#-relat\'f3rio-de-participa\'e7\'e3o).\par
+\par
+---\par
+\par
+## \f3\u-10180?\u-8233?\u-497?\f2  \f0 Arquitetura\par
+\par
+```mermaid\par
+flowchart LR\par
+    A["\f1\u-10179?\u-8975?\f2  \f0 App React Native<br/>(React Navigation)"] -- "HTTP + JSON<br/>Bearer JWT" --> B["\f3\u9881?\u-497?\f2  \f0 Backend Spring Boot<br/>API REST :8081"]\par
+    B -- "JPA / Hibernate" --> C[("\f3\u-10179?\u-8764?\u-497?\f2  \f0 MySQL<br/>conexao_pet")]\par
+    A -- "HTTP + JSON<br/>GET /ws/\{cep\}/json" --> D["\f1\u-10180?\u-8432?\f2  \f0 API externa<br/>ViaCEP"]\par
+    B --- E["\f1\u-10179?\u-9023?\f2  \f0 Pasta uploads/<br/>fotos dos animais"]\par
+```\par
+\par
+- O **app** consome a API REST pr\'f3pria (com o token JWT) e a API externa **ViaCEP**.\par
+- O **backend** valida, aplica as regras de neg\'f3cio e persiste no **MySQL**.\par
+- As fotos dos animais s\'e3o enviadas pelo app, gravadas em disco pelo backend e servidas por uma rota p\'fablica.\par
+\par
+### Camadas do backend\par
+\par
+| Pacote | Responsabilidade |\par
+| ------ | ---------------- |\par
+| `Controller` | Recebe as requisi\'e7\'f5es HTTP e devolve `ResponseEntity` |\par
+| `Service` | Regras de neg\'f3cio e transa\'e7\'f5es |\par
+| `Repository` | Acesso ao banco (Derived Queries e `@Query`) |\par
+| `Model` | Entidades JPA e enums |\par
+| `Shared` | DTOs de entrada (`*Request`) e sa\'edda (`*Response`) |\par
+| `Security` | JWT, `SecurityConfig` e `SecurityFilter` |\par
+| `Exception` | `GlobalExceptionHandler` e exce\'e7\'f5es de neg\'f3cio |\par
+\par
+### Estrutura do app mobile\par
+\par
+```text\par
+ConexaoPetMobile/\par
+\f4\u9500?\u9472?\u9472?\f2  \f0 App.js                  # providers (SafeArea, Auth, Toast) e navega\'e7\'e3o\par
+\f4\u9500?\u9472?\u9472?\f2  \f0 app.json\par
+\f4\u9500?\u9472?\u9472?\f2  \f0 package.json\par
+\f4\u9492?\u9472?\u9472?\f2  \f0 src/\par
+\f2     \f4\u9500?\u9472?\u9472?\f2  \f0 components/         # Botao, Campo, AnuncioCard, EstadoVazio, Secao,\par
+\f2     \f4\u9474?\f2                        \f0 # StatusBadge, TelaComTeclado, Toast, Opcoes\par
+\f2     \f4\u9500?\u9472?\u9472?\f2  \f0 contexts/           # AuthContext (sess\'e3o do usu\'e1rio e token)\par
+\f2     \f4\u9500?\u9472?\u9472?\f2  \f0 navigation/         # AppNavigator (Stack + Bottom Tabs)\par
+\f2     \f4\u9500?\u9472?\u9472?\f2  \f0 screens/            # 11 telas\par
+\f2     \f4\u9500?\u9472?\u9472?\f2  \f0 services/           # api.js (axios), ViaCepService.js, CategoriaService.js\par
+\f2     \f4\u9500?\u9472?\u9472?\f2  \f0 theme/              # cores, fontes e espa\'e7amentos\par
+\f2     \f4\u9492?\u9472?\u9472?\f2  \f0 utils/              # fotoUrl.js\par
+```\par
+\par
+---\par
+\par
+## \f3\u-10179?\u-8480?\u-497?\f2  \f0 Tecnologias\par
+\par
+**Aplicativo mobile**\par
+\par
+| Tecnologia | Uso | Vers\'e3o |\par
+| ---------- | --- | ------ |\par
+| React Native | Interface do aplicativo | 0.88.1 |\par
+| React | Biblioteca de componentes | 19.3.0 |\par
+| Expo (SDK 58) | Execu\'e7\'e3o, build e acesso aos recursos do aparelho | 58.1.1 |\par
+| React Navigation (`@react-navigation/native`) | N\'facleo da navega\'e7\'e3o | 7.5.2 |\par
+| React Navigation (`@react-navigation/native-stack`) | Stack Navigation | 7.21.1 |\par
+| React Navigation (`@react-navigation/bottom-tabs`) | Bottom Tab Navigation | 7.22.0 |\par
+| `react-native-screens` e `react-native-safe-area-context` | Depend\'eancias do React Navigation | 4.30.1 e 5.11.1 |\par
+| axios | Requisi\'e7\'f5es HTTP (backend pr\'f3prio e ViaCEP) | 1.22.0 |\par
+| `@react-native-async-storage/async-storage` | Guardar o token JWT no aparelho | 2.2.0 |\par
+| `expo-image-picker` | Escolher fotos da galeria para o an\'fancio | 58.0.10 |\par
+| `@expo/vector-icons` | \'cdcones | 15.1.1 |\par
+| `expo-status-bar` | Barra de status | 58.0.5 |\par
+\par
+> Vers\'f5es conforme o `package-lock.json` do projeto.\par
+\par
+**Backend**\par
+\par
+Java 21 \'b7 Spring Boot 4.0.0 \'b7 Spring Web MVC \'b7 Spring Data JPA / Hibernate 7 \'b7 Spring Security \'b7 JWT (jjwt 0.12.6) \'b7 BCrypt \'b7 Bean Validation \'b7 Maven Wrapper\par
+\par
+**Banco de dados:** MySQL (schema `conexao_pet`)\par
+\par
+**Ferramentas:** Git e GitHub \'b7 Postman e Newman (testes da API)\par
+\par
+---\par
+\par
+## \f4\u9989?\f2  \f0 Requisitos\par
+\par
+### Requisitos funcionais\par
+\par
+| C\'f3digo | Requisito | Como o projeto atende | Status |\par
+| ------ | --------- | --------------------- | ------ |\par
+| RF01 | Cadastro de informa\'e7\'f5es | Formul\'e1rios de cadastro de usu\'e1rio, de animal com an\'fancio, de categoria, de solicita\'e7\'e3o de ado\'e7\'e3o e de mensagem, enviados por `POST` ao backend | \f4\u9989?\f2  \f0 |\par
+| RF02 | Consulta | Listagem de an\'fancios, detalhe do animal (com fotos e vacinas), meus an\'fancios, solicita\'e7\'f5es e conversas, lidos do banco via `GET` | \f4\u9989?\f2  \f0 |\par
+| RF03 | Atualiza\'e7\'e3o | `PUT` no perfil, no animal, no an\'fancio e na categoria; `PATCH` para aprovar, recusar e cancelar solicita\'e7\'f5es | \f4\u9989?\f2  \f0 |\par
+| RF04 | Exclus\'e3o | `DELETE` de an\'fancios (Meus an\'fancios), de categorias e de fotos do animal | \f4\u9989?\f2  \f0 |\par
+| RF05 | Pesquisa ou filtragem | Busca por nome e filtro por porte na tela de ado\'e7\'f5es | \f4\u9989?\f2  \f0 |\par
+| RF06 | Integra\'e7\'e3o externa | **ViaCEP** no cadastro de usu\'e1rio (preenchimento do endere\'e7o pelo CEP) | \f4\u9989?\f2  \f0 |\par
+| RF07 | Navega\'e7\'e3o | React Navigation com Stack e Bottom Tabs, passando par\'e2metros entre telas | \f4\u9989?\f2  \f0 |\par
+| RF08 | Persist\'eancia | Dados gravados no MySQL; a sess\'e3o do usu\'e1rio (token) fica no AsyncStorage e \'e9 restaurada ao reabrir o app | \f4\u9989?\f2  \f0 |\par
+| RF09 | Tratamento de erros | Mensagens claras (`Alert` e *toast*) geradas a partir do JSON de erro padronizado da API | \f4\u9989?\f2  \f0 |\par
+\par
+### Requisitos t\'e9cnicos\par
+\par
+| Requisito | Status | Onde |\par
+| --------- | ------ | ---- |\par
+| Pelo menos 6 telas funcionais | \f4\u9989?\f2  \f0 | 11 telas em `src/screens` |\par
+| Interface organizada para dispositivos m\'f3veis | \f4\u9989?\f2  \f0 | Tema central, teclado tratado (`TelaComTeclado`), \'e1reas seguras (`SafeAreaProvider`) |\par
+| Componentiza\'e7\'e3o e reutiliza\'e7\'e3o de componentes | \f4\u9989?\f2  \f0 | 9 componentes em `src/components` reutilizados nas telas |\par
+| `useState` e `useEffect` | \f4\u9989?\f2  \f0 | Usados em todas as telas (al\'e9m de `useCallback`, `useMemo` e `useContext`) |\par
+| `FlatList` para exibir dados | \f4\u9989?\f2  \f0 | Ado\'e7\'f5es, Meus an\'fancios, Solicita\'e7\'f5es, Conversas, Chat e Categorias |\par
+| Formul\'e1rios com valida\'e7\'e3o | \f4\u9989?\f2  \f0 | Login, cadastro, an\'fancio, solicita\'e7\'e3o, perfil e categorias |\par
+| Tratamento de erros e indicadores de carregamento | \f4\u9989?\f2  \f0 | `ActivityIndicator`, *pull to refresh*, `Alert` e `Toast` |\par
+| Comunica\'e7\'e3o com o backend | \f4\u9989?\f2  \f0 | Cliente axios \'fanico em `src/services/api.js` |\par
+| `fetch` ou `axios` para requisi\'e7\'f5es HTTP | \f4\u9989?\f2  \f0 | axios 1.22.0 |\par
+| Stack Navigation + Bottom Tab ou Drawer | \f4\u9989?\f2  \f0 | `native-stack` e `bottom-tabs` |\par
+| Passagem de par\'e2metros entre telas | \f4\u9989?\f2  \f0 | `anuncioId`, `anuncio`, `conversaId`, `tipoUsuario`, `titulo` |\par
+| Pelo menos uma API externa | \f4\u9989?\f2  \f0 | ViaCEP |\par
+| Backend pr\'f3prio com GET, POST, PUT/PATCH e DELETE | \f4\u9989?\f2  \f0 | API REST em Spring Boot (51 endpoints) |\par
+| JSON, valida\'e7\'f5es, tratamento de erros e status HTTP | \f4\u9989?\f2  \f0 | `GlobalExceptionHandler` e Bean Validation |\par
+| Banco com CRUD e no m\'ednimo 3 entidades | \f4\u9989?\f2  \f0 | MySQL com 11 entidades |\par
+\par
+---\par
+\par
+## \f1\u-10179?\u-8975?\f2  \f0 Aplicativo mobile (React Native)\par
+\par
+### Telas\par
+\par
+| # | Tela | Fun\'e7\'e3o | Endpoint(s) usados |\par
+| - | ---- | ------ | ------------------ |\par
+| 1 | `LoginScreen` | Autenticar o usu\'e1rio e guardar o token | `POST /auth/login`, `GET /usuarios/me` |\par
+| 2 | `CadastroUsuarioScreen` | Criar conta, com busca de endere\'e7o pelo CEP (ViaCEP) | `POST /usuarios` + ViaCEP |\par
+| 3 | `HomeAnunciosScreen` (aba **Ado\'e7\'f5es**) | Lista de animais dispon\'edveis com busca por nome e filtro por porte | `GET /anuncios/listaAnuncio`, `GET /animais/\{id\}`, `GET /animais/\{id\}/fotos` |\par
+| 4 | `DetalheAnuncioScreen` | Dados do animal, fotos e vacinas; enviar solicita\'e7\'e3o; iniciar conversa | `GET /anuncios/\{id\}`, `/animais/\{id\}/vacinas`, `/fotos`, `POST /solicitacoes/anuncios/\{id\}`, `POST /conversas` |\par
+| 5 | `CriarEditarAnuncioScreen` | Cadastrar ou editar animal e an\'fancio, com upload e remo\'e7\'e3o de fotos | `GET /categorias`, `POST/PUT /animais`, `POST /anuncios/cadastrar`, `PUT /anuncios/\{id\}`, `POST/DELETE /animais/\{id\}/fotos` |\par
+| 6 | `MeusAnunciosScreen` (aba **An\'fancios**) | An\'fancios do usu\'e1rio, com editar e excluir | `GET /anuncios/meus`, `DELETE /anuncios/\{id\}` |\par
+| 7 | `SolicitacoesScreen` (aba **Solicita\'e7\'f5es**) | Abas Recebidas e Enviadas; aprovar, recusar e cancelar | `GET /solicitacoes/recebidas`, `/enviadas`, `PATCH /solicitacoes/\{id\}/aprovar`, `/recusar`, `/cancelar` |\par
+| 8 | `ConversasScreen` (aba **Conversas**) | Lista de conversas como interessado ou anunciante | `GET /conversas` |\par
+| 9 | `ChatScreen` | Hist\'f3rico e envio de mensagens, marcando como lidas | `GET/POST /conversas/\{id\}/mensagens`, `PATCH /conversas/\{id\}/lidas` |\par
+| 10 | `PerfilScreen` (aba **Perfil**) | Editar nome e telefone, atalhos e sair da conta | `PUT /usuarios/\{id\}` |\par
+| 11 | `CategoriasScreen` | Criar, editar e excluir categorias de animais | `GET/POST /categorias`, `PUT/DELETE /categorias/\{id\}` |\par
+\par
+### Navega\'e7\'e3o\par
+\par
+A navega\'e7\'e3o depende do estado de autentica\'e7\'e3o: sem usu\'e1rio logado o app mostra apenas as telas de acesso; com usu\'e1rio logado, mostra o aplicativo completo.\par
+\par
+| Tipo | Telas | Observa\'e7\'e3o |\par
+| ---- | ----- | ---------- |\par
+| **Stack Navigation** (usu\'e1rio deslogado) | `Login` \f5\u8594?\f2  \f0 `CadastroUsuario` | Avan\'e7ar e voltar |\par
+| **Stack Navigation** (usu\'e1rio logado) | `MainTabs`, `DetalheAnuncio`, `CriarEditarAnuncio`, `Chat`, `Categorias` | Telas abertas sobre as abas |\par
+| **Bottom Tab Navigation** | Ado\'e7\'f5es \'b7 An\'fancios \'b7 Solicita\'e7\'f5es \'b7 Conversas \'b7 Perfil | Principais \'e1reas do app, com \'edcones |\par
+\par
+**Par\'e2metros passados entre telas**\par
+\par
+| Origem \f5\u8594?\f2  \f0 Destino | Par\'e2metros |\par
+| ---------------- | ---------- |\par
+| Ado\'e7\'f5es ou Meus an\'fancios \f5\u8594?\f2  \f0 `DetalheAnuncio` | `anuncioId` |\par
+| Meus an\'fancios ou Detalhe \f5\u8594?\f2  \f0 `CriarEditarAnuncio` | `anuncio` (opcional; quando presente a tela entra em modo de edi\'e7\'e3o) |\par
+| Conversas ou Detalhe \f5\u8594?\f2  \f0 `Chat` | `conversaId`, `titulo`, `tipoUsuario` |\par
+\par
+### Boas pr\'e1ticas aplicadas\par
+\par
+- **Componentes reutiliz\'e1veis:** `Botao`, `Campo`, `AnuncioCard`, `EstadoVazio`, `Secao`, `StatusBadge`, `TelaComTeclado`, `Toast` e `Opcoes`.\par
+- **Estado e efeitos:** `useState` e `useEffect` para dados e carregamento, `useCallback` e `useMemo` para otimizar, e `useContext` para a autentica\'e7\'e3o.\par
+- **Valida\'e7\'e3o de formul\'e1rios:** campos obrigat\'f3rios e formatos checados antes do envio, com a mensagem de erro exibida no pr\'f3prio campo.\par
+- **Carregamento e erros:** `ActivityIndicator`, *pull to refresh* e mensagens traduzidas por `extrairMensagemErro`, que l\'ea o JSON de erro padronizado da API.\par
+- **Cliente HTTP \'fanico:** inst\'e2ncia do axios com tempo limite de 10 segundos e *interceptor* que injeta o `Authorization: Bearer <token>`.\par
+- **Tema centralizado:** cores, fontes e espa\'e7amentos em `src/theme`.\par
+\par
+### Autentica\'e7\'e3o no app\par
+\par
+1. O usu\'e1rio faz login em `POST /auth/login` e recebe `\{ "token": "..." \}` (JWT com validade de 2 horas).\par
+2. O app guarda o token no **AsyncStorage** (chave `@adocao:token`) e carrega o perfil com `GET /usuarios/me`.\par
+3. Um *interceptor* do axios envia o token em todas as chamadas seguintes.\par
+4. Ao reabrir o app, a sess\'e3o \'e9 restaurada: o token \'e9 validado com `GET /usuarios/me`; se estiver expirado ou inv\'e1lido, \'e9 descartado e o usu\'e1rio volta ao login.\par
+5. Durante o uso, uma resposta `401` exibe a mensagem "Sua sess\'e3o expirou\f2\'85\f0 ". **Sair da conta** (Perfil) remove o token.\par
+6. As rotas de **conversas** exigem o cabe\'e7alho `X-Usuario-Tipo` (`ANUNCIANTE` ou `INTERESSADO`), enviado pelas telas Conversas, Chat e Detalhe.\par
+\par
+---\par
+\par
+## \f1\u-10180?\u-8432?\f2  \f0 Integra\'e7\'e3o com API externa (ViaCEP)\par
+\par
+O app usa o **ViaCEP**, servi\'e7o p\'fablico e gratuito de consulta de endere\'e7os a partir do CEP. A consulta \'e9 feita **direto do aplicativo**, sem passar pelo backend, e n\'e3o exige chave de API.\par
+\par
+| Item | Informa\'e7\'e3o |\par
+| ---- | ---------- |\par
+| API | ViaCEP |\par
+| Endpoint | `GET https://viacep.com.br/ws/\{cep\}/json/` |\par
+| Arquivo | `src/services/ViaCepService.js` (fun\'e7\'e3o `buscarEnderecoPorCep`) |\par
+| Tela | `CadastroUsuarioScreen`, se\'e7\'e3o "2. Endere\'e7o" |\par
+| Finalidade | Preencher o endere\'e7o do usu\'e1rio a partir do CEP, evitando digita\'e7\'e3o e erros. O usu\'e1rio possui `Endereco` no backend, e o bairro aparece nos an\'fancios dele |\par
+| Biblioteca | axios |\par
+\par
+### Como funciona\par
+\par
+1. O usu\'e1rio digita o CEP (somente n\'fameros, at\'e9 8 d\'edgitos) e toca em **Buscar endere\'e7o**.\par
+2. O servi\'e7o remove tudo que n\'e3o for d\'edgito e **valida que o CEP tem exatamente 8 d\'edgitos**.\par
+3. O app chama o ViaCEP e mostra um indicador de carregamento no bot\'e3o enquanto aguarda.\par
+4. Os campos **Logradouro, Bairro, Cidade e UF** s\'e3o preenchidos automaticamente, e os erros de cidade e estado s\'e3o limpos.\par
+5. O usu\'e1rio informa o **n\'famero** manualmente e pode corrigir qualquer campo preenchido.\par
+6. Ao tocar em **Criar conta**, o endere\'e7o completo segue para o backend dentro do objeto `endereco` em `POST /usuarios`, onde \'e9 validado e gravado.\par
+\par
+### Dados utilizados\par
+\par
+Exemplo de resposta do ViaCEP:\par
+\par
+```json\par
+\{\par
+  "cep": "01001-000",\par
+  "logradouro": "Pra\'e7a da S\'e9",\par
+  "complemento": "lado \'edmpar",\par
+  "bairro": "S\'e9",\par
+  "localidade": "S\'e3o Paulo",\par
+  "uf": "SP",\par
+  "ibge": "3550308",\par
+  "ddd": "11"\par
+\}\par
+```\par
+\par
+| Campo do ViaCEP | Campo do formul\'e1rio |\par
+| --------------- | ------------------- |\par
+| `logradouro` | Logradouro |\par
+| `bairro` | Bairro |\par
+| `localidade` | Cidade |\par
+| `uf` | UF (estado) |\par
+\par
+Os demais campos da resposta (`complemento`, `ibge`, `ddd` etc.) n\'e3o s\'e3o usados.\par
+\par
+### Tratamento de erros\par
+\par
+| Situa\'e7\'e3o | Comportamento no app |\par
+| -------- | -------------------- |\par
+| CEP vazio ou com menos de 8 d\'edgitos | Mensagem "O CEP deve conter exatamente 8 d\'edgitos." no campo CEP, sem chamar a API |\par
+| CEP inexistente (o ViaCEP responde com `erro: true`) | Mensagem "CEP n\'e3o encontrado na base do ViaCEP." no campo CEP |\par
+| Falha de rede ou servi\'e7o indispon\'edvel | A mensagem do erro \'e9 exibida no campo CEP e o formul\'e1rio continua utiliz\'e1vel |\par
+| Endere\'e7o n\'e3o carregado | O usu\'e1rio pode digitar cidade e UF manualmente |\par
+| Campos obrigat\'f3rios vazios | O cadastro \'e9 bloqueado e os campos s\'e3o destacados |\par
+\par
+### Decis\'f5es de projeto\par
+\par
+- A chamada usa o **axios padr\'e3o, n\'e3o a inst\'e2ncia `api` do backend**, para que o token JWT **nunca seja enviado a um servi\'e7o de terceiros**.\par
+- A busca \'e9 acionada por um bot\'e3o, e n\'e3o a cada digita\'e7\'e3o, para limitar as requisi\'e7\'f5es.\par
+- A API externa **n\'e3o substitui** o backend pr\'f3prio: o endere\'e7o continua sendo validado e armazenado pelo backend no MySQL.\par
+\par
+---\par
+\par
+## \f3\u9881?\u-497?\f2  \f0 Backend (API REST)\par
+\par
+### Seguran\'e7a\par
+\par
+- Autentica\'e7\'e3o com **JWT** e senhas com **BCrypt**; a API nunca devolve a senha.\par
+- Dois perfis: `USER` e `ADMIN`.\par
+\par
+| Acesso | Rotas |\par
+| ------ | ----- |\par
+| P\'fablico | `POST /auth/login`, `POST /usuarios`, `GET /animais/\{id\}/fotos/\{fotoId\}` (imagem) |\par
+| Autenticado | todas as demais |\par
+| S\'f3 `ADMIN` | `GET /usuarios` |\par
+| `ADMIN` ou o pr\'f3prio usu\'e1rio | `GET/PUT/DELETE /usuarios/\{id\}`, `PUT /usuarios/\{id\}/endereco` |\par
+\par
+### Endpoints (51)\par
+\par
+Listagens paginadas aceitam `page`, `size` e `sort` (ex.: `?page=0&size=10&sort=nome,asc`).\par
+\par
+| Recurso | Endpoints |\par
+| ------- | --------- |\par
+| **Auth** | `POST /auth/login` |\par
+| **Usu\'e1rios** | `POST /usuarios` \'b7 `GET /usuarios` (ADMIN) \'b7 `GET /usuarios/me` \'b7 `GET/PUT/DELETE /usuarios/\{id\}` \'b7 `PUT /usuarios/\{id\}/endereco` |\par
+| **Categorias** | `POST/GET /categorias` \'b7 `GET/PUT/DELETE /categorias/\{id\}` |\par
+| **Vacinas** | `POST/GET /vacinas` \'b7 `GET/PUT/DELETE /vacinas/\{id\}` |\par
+| **Animais** | `POST /animais` \'b7 `GET /animais?nome=&porte=&sexo=&categoriaId=` \'b7 `GET/PUT/DELETE /animais/\{id\}` |\par
+| **Fotos** | `POST/GET /animais/\{animalId\}/fotos` \'b7 `GET/DELETE /animais/\{animalId\}/fotos/\{fotoId\}` |\par
+| **Vacina\'e7\'e3o** | `POST/GET /animais/\{animalId\}/vacinas` \'b7 `PUT/DELETE /animais/\{animalId\}/vacinas/\{id\}` \'b7 `GET /vacinacoes/vencidas` \'b7 `GET /vacinacoes/periodo?inicio=&fim=` |\par
+| **An\'fancios** | `GET /anuncios/listaAnuncio` \'b7 `GET /anuncios/\{id\}` \'b7 `GET /anuncios/animal/\{idAnimal\}` \'b7 `GET /anuncios/meus` \'b7 `POST /anuncios/cadastrar` \'b7 `PUT/DELETE /anuncios/\{id\}` |\par
+| **Solicita\'e7\'f5es** | `POST /solicitacoes/anuncios/\{anuncioId\}` \'b7 `GET /solicitacoes/enviadas` \'b7 `GET /solicitacoes/recebidas` \'b7 `PATCH /solicitacoes/\{id\}/aprovar` \'b7 `/recusar` \'b7 `/cancelar` |\par
+| **Conversas** | `POST/GET /conversas` \'b7 `GET/POST /conversas/\{id\}/mensagens` \'b7 `PATCH /conversas/\{id\}/lidas` |\par
+\par
+### Exemplos de requisi\'e7\'e3o e resposta\par
+\par
+**Login**\par
+\par
+```http\par
+POST /auth/login\par
+Content-Type: application/json\par
+\par
+\{ "email": "maria@exemplo.com", "senha": "Senha@123" \}\par
+```\par
+\par
+```json\par
+\{ "token": "eyJhbGciOiJIUzI1NiJ9..." \}\par
+```\par
+\par
+**Enviar solicita\'e7\'e3o de ado\'e7\'e3o** (`Authorization: Bearer <token>`)\par
+\par
+```http\par
+POST /solicitacoes/anuncios/12\par
+Content-Type: application/json\par
+\par
+\{ "mensagem": "Tenho espa\'e7o e experi\'eancia com c\'e3es." \}\par
+```\par
+\par
+```json\par
+\{ "id": 7, "anuncioId": 12, "interessadoId": 3, "status": "PENDENTE" \}\par
+```\par
+\par
+> O corpo exato de cada rota (campos obrigat\'f3rios, tipos e exemplos) est\'e1 na **cole\'e7\'e3o do Postman** `MBF202602006.postman_collection.json`, que serve como documenta\'e7\'e3o completa da API.\par
+\par
+### Padr\'e3o de erro\par
+\par
+```json\par
+\{\par
+  "timestamp": "2026-12-02T10:13:29",\par
+  "status": 400,\par
+  "erro": "Bad Request",\par
+  "mensagem": "Envie o arquivo no campo 'arquivo'",\par
+  "caminho": "/animais/1/fotos",\par
+  "campos": null\par
+\}\par
+```\par
+\par
+| Status | Quando |\par
+| ------ | ------ |\par
+| 400 | Entrada inv\'e1lida (valida\'e7\'e3o, JSON ileg\'edvel, par\'e2metro ou arquivo ausente) |\par
+| 401 | Sem token, token inv\'e1lido ou credenciais erradas |\par
+| 403 | Sem permiss\'e3o para o recurso ou a opera\'e7\'e3o |\par
+| 404 | Recurso inexistente |\par
+| 409 | Conflito de regra de neg\'f3cio (duplicidade, estado inv\'e1lido) |\par
+| 500 | Erro interno inesperado |\par
+\par
+### Regras de neg\'f3cio\par
+\par
+- N\'e3o \'e9 poss\'edvel solicitar a ado\'e7\'e3o do pr\'f3prio an\'fancio, nem solicitar duas vezes o mesmo an\'fancio.\par
+- Ao **aprovar** uma solicita\'e7\'e3o, o an\'fancio passa a `INDISPONIVEL` e as demais pendentes s\'e3o **canceladas automaticamente**.\par
+- S\'f3 o anunciante aprova ou recusa; s\'f3 o interessado cancela; apenas solicita\'e7\'f5es `PENDENTE` mudam de estado.\par
+- Um an\'fancio por animal; o animal pode existir sem an\'fancio.\par
+- A mensagem da solicita\'e7\'e3o tem no m\'e1ximo 200 caracteres.\par
+- Fotos: JPEG, PNG ou WebP, at\'e9 5 MB cada, no m\'e1ximo 5 por animal.\par
+- A validade de uma vacina n\'e3o pode ser anterior \'e0 data de aplica\'e7\'e3o.\par
+- O dono do an\'fancio n\'e3o inicia conversa no pr\'f3prio an\'fancio.\par
+\par
+---\par
+\par
+## \f3\u-10179?\u-8764?\u-497?\f2  \f0 Banco de dados\par
+\par
+**Tecnologia:** MySQL, schema `conexao_pet`. As tabelas s\'e3o criadas automaticamente pelo Hibernate na primeira execu\'e7\'e3o (`spring.jpa.hibernate.ddl-auto=update`), ent\'e3o o \'fanico script manual \'e9 a cria\'e7\'e3o do banco:\par
+\par
+```sql\par
+CREATE DATABASE IF NOT EXISTS conexao_pet;\par
+```\par
+\par
+### Entidades (11)\par
+\par
+`Usuario` \'b7 `Endereco` \'b7 `Animal` \'b7 `CategoriaAnimal` \'b7 `FotoAnimal` \'b7 `Anuncio` \'b7 `SolicitacaoAdocao` \'b7 `Conversa` \'b7 `Mensagem` \'b7 `Vacina` \'b7 `AnimalVacina` (associativa entre `Animal` e `Vacina`, com data de aplica\'e7\'e3o e validade).\par
+\par
+### Diagrama de entidades\par
+\par
+```mermaid\par
+erDiagram\par
+    USUARIO ||--o| ENDERECO : possui\par
+    USUARIO ||--o\{ ANUNCIO : publica\par
+    USUARIO ||--o\{ SOLICITACAO_ADOCAO : envia\par
+    USUARIO ||--o\{ CONVERSA : "participa (interessado)"\par
+    CATEGORIA_ANIMAL ||--o\{ ANIMAL : classifica\par
+    ANIMAL ||--o| ANUNCIO : "\'e9 divulgado em"\par
+    ANIMAL ||--o\{ FOTO_ANIMAL : tem\par
+    ANIMAL ||--o\{ ANIMAL_VACINA : recebe\par
+    VACINA ||--o\{ ANIMAL_VACINA : aplicada\par
+    ANUNCIO ||--o\{ SOLICITACAO_ADOCAO : recebe\par
+    ANUNCIO ||--o\{ CONVERSA : origina\par
+    CONVERSA ||--o\{ MENSAGEM : cont\'e9m\par
+\par
+    USUARIO \{ bigint id PK\par
+              string nome\par
+              string email\par
+              string cpf\par
+              string perfil \}\par
+    ANIMAL \{ bigint id PK\par
+             string nome\par
+             int idade\par
+             float peso\par
+             string porte\par
+             string sexo \}\par
+    ANUNCIO \{ bigint id PK\par
+              string titulo\par
+              string status \}\par
+    SOLICITACAO_ADOCAO \{ bigint id PK\par
+                         string mensagem\par
+                         string status \}\par
+    ANIMAL_VACINA \{ bigint id PK\par
+                    date dataAplicacao\par
+                    date dataValidade \}\par
+```\par
+\par
+### Persist\'eancia\par
+\par
+Os dados permanecem ap\'f3s fechar o aplicativo e reiniciar o backend, pois s\'e3o gravados no MySQL. No app, a sess\'e3o tamb\'e9m \'e9 preservada: o token fica no AsyncStorage e o usu\'e1rio continua logado ao reabrir.\par
+\par
+---\par
+\par
+## \f1\u-10179?\u-8576?\f2  \f0 Como executar\par
+\par
+### Pr\'e9-requisitos\par
+\par
+- **JDK 21** (com `JAVA_HOME` configurado) e **MySQL 8.x** na porta 3306 (recomendado o 8.4 LTS).\par
+- **Node.js** (LTS compat\'edvel com o Expo SDK 58) e `npm`.\par
+- **Expo Go** no celular (vers\'e3o compat\'edvel com o SDK 58), ou Android Studio / Xcode para emulador.\par
+- Git.\par
+- O computador e o celular devem estar **na mesma rede Wi-Fi**.\par
+\par
+### 1. Backend\par
+\par
+```bash\par
+git clone https://github.com/lfernandonassau/MBF202602006.git\par
+cd MBF202602006\par
+```\par
+\par
+1. Crie o banco: `CREATE DATABASE IF NOT EXISTS conexao_pet;`\par
+2. Em `src/main/resources/application.properties`, ajuste `spring.datasource.username` e `spring.datasource.password` para o seu MySQL local (n\'e3o publique a senha).\par
+3. Suba a API:\par
+\par
+   ```bash\par
+   # Windows\par
+   mvnw.cmd spring-boot:run\par
+   # Linux / macOS\par
+   ./mvnw spring-boot:run\par
+   ```\par
+\par
+4. Aguarde `Tomcat started on port 8081`. A API fica em `http://localhost:8081`.\par
+\par
+> \'c9 um projeto Java: **n\'e3o use `npm install` na pasta do backend**.\par
+\par
+### 2. Aplicativo mobile\par
+\par
+```bash\par
+cd ConexaoPetMobile\par
+npm install\par
+npx expo start\par
+```\par
+\par
+Leia o QR Code com o **Expo Go** (Android) ou com a c\'e2mera (iOS). Para abrir em emulador, use `npm run android` ou `npm run ios`.\par
+\par
+### 3. Endere\'e7o da API no app\par
+\par
+O `src/services/api.js` **detecta automaticamente o IP do computador** que est\'e1 rodando o Expo (`hostUri`) e usa `http://<IP>:8081`. Na maioria dos casos n\'e3o \'e9 necess\'e1rio configurar nada, desde que o backend esteja rodando e o celular esteja na mesma rede.\par
+\par
+Se a detec\'e7\'e3o falhar, o app usa um endere\'e7o padr\'e3o (*fallback*) definido no mesmo arquivo, que deve ser ajustado:\par
+\par
+| Onde o app roda | Endere\'e7o da API |\par
+| --------------- | --------------- |\par
+| Celular f\'edsico (mesma rede Wi-Fi) | `http://<IP-do-computador>:8081` |\par
+| Emulador **Android** | `http://10.0.2.2:8081` |\par
+| Simulador **iOS** | `http://localhost:8081` |\par
+\par
+Para descobrir o IP no Windows, rode `ipconfig` e use o *Endere\'e7o IPv4*. Se o celular n\'e3o conectar, libere a porta **8081** no Firewall do Windows.\par
+\par
+### Vari\'e1veis de configura\'e7\'e3o\par
+\par
+| Item | Padr\'e3o | Descri\'e7\'e3o |\par
+| ---- | ------ | --------- |\par
+| `server.port` | `8081` | Porta do backend |\par
+| `JWT_SECRET` (vari\'e1vel de ambiente) | chave de desenvolvimento | Segredo do JWT; defina um valor pr\'f3prio fora do desenvolvimento |\par
+| `app.upload-dir` | `uploads` | Pasta das fotos enviadas |\par
+\par
+### Problemas comuns\par
+\par
+| Sintoma | Causa prov\'e1vel |\par
+| ------- | -------------- |\par
+| `Connection refused` / `Communications link failure` ao subir o backend | MySQL desligado ou fora da porta 3306 |\par
+| `Access denied for user 'root'` | Senha do `application.properties` diferente da do MySQL |\par
+| `Unknown database 'conexao_pet'` | Banco ainda n\'e3o criado |\par
+| `JAVA_HOME environment variable is not defined correctly` | Configure o `JAVA_HOME` com a pasta do JDK 21 |\par
+| App exibe "N\'e3o foi poss\'edvel conectar ao servidor\f2\'85\f0 " | Backend parado, celular em outra rede, IP incorreto ou firewall bloqueando a 8081 |\par
+| "Sua sess\'e3o expirou\f2\'85\f0 " | Token ausente ou expirado (validade de 2 horas): entre novamente |\par
+| Mensagem de CEP n\'e3o encontrado | CEP inexistente no ViaCEP; confira os 8 d\'edgitos ou preencha o endere\'e7o manualmente |\par
+| `npm install` falha na pasta do backend | O backend \'e9 Java (Maven); o `npm` s\'f3 vale na pasta do app |\par
+\par
+---\par
+\par
+## \f3\u-10178?\u-8726?\f2  \f0 Testes\par
+\par
+### Testes da API (Postman)\par
+\par
+O backend foi validado com uma cole\'e7\'e3o do **Postman** (`MBF202602006.postman_collection.json`), executada no *Runner* contra a API local, que tamb\'e9m documenta todos os endpoints com exemplos de body.\par
+\par
+#### Resultado da \'faltima execu\'e7\'e3o (02/12/2026)\par
+\par
+| Indicador | Resultado |\par
+| --------- | --------- |\par
+| Requisi\'e7\'f5es | 131 |\par
+| Verifica\'e7\'f5es (asserts) | 199 |\par
+| \f4\u9989?\f2  \f0 Aprovadas | 192 |\par
+| \f4\u10060?\f2  \f0 Falhas | 0 |\par
+| \f3\u9888?\u-497?\f2  \f0 Erros de execu\'e7\'e3o | 0 |\par
+| \f3\u9197?\u-497?\f2  \f0 Puladas | 7 |\par
+| Dura\'e7\'e3o total / tempo m\'e9dio de resposta | \f5\u8776?\f2  \f0 10 s / \f5\u8776?\f2  \f0 22 ms |\par
+\par
+**Todos os testes executados passaram.** As 7 puladas dependem de a\'e7\'e3o do usu\'e1rio: 4 itens `[MANUAL]` de upload de foto (exigem selecionar uma imagem) e 3 itens da pasta opcional de perfil `ADMIN`.\par
+\par
+Na primeira execu\'e7\'e3o houve uma falha: o teste "Enviar para animal inexistente (404)" esperava o status errado. A API estava correta (respondeu `400`, pois valida o arquivo antes de buscar o animal) e a expectativa do teste foi corrigida.\par
+\par
+#### Cobertura por pasta\par
+\par
+| Pasta | Req. | Resultado | O que valida |\par
+| ----- | ---- | --------- | ------------ |\par
+| 1 - Auth | 10 | \f4\u9989?\f2  \f0 | Cadastro, duplicidade (409), valida\'e7\'e3o (400), login, JWT, senha errada (401), sem token (401), senha n\'e3o exposta |\par
+| 2 - Usu\'e1rios | 6 | \f4\u9989?\f2  \f0 | `/me`, buscar, atualizar, endere\'e7o, permiss\'f5es (403) |\par
+| 3 - Categorias | 7 | \f4\u9989?\f2  \f0 | CRUD, pagina\'e7\'e3o, ordena\'e7\'e3o, valida\'e7\'e3o, 404 |\par
+| 4 - Vacinas | 5 | \f4\u9989?\f2  \f0 | CRUD, pagina\'e7\'e3o, valida\'e7\'e3o |\par
+| 5 - Animais | 11 | \f4\u9989?\f2  \f0 | CRUD, filtros combinados, pagina\'e7\'e3o, ordena\'e7\'e3o, valida\'e7\'f5es, 404 |\par
+| 6 - Vacina\'e7\'e3o | 13 | \f4\u9989?\f2  \f0 | Registro, vencidas, per\'edodo, valida\'e7\'f5es, atualizar, remover |\par
+| 7 - An\'fancios | 15 | \f4\u9989?\f2  \f0 | Cadastro, duplicidade, valida\'e7\'f5es, listagens, permiss\'f5es (403) |\par
+| 8 - Conversas | 10 | \f4\u9989?\f2  \f0 | Fluxo interessado \'d7 anunciante, leitura, valida\'e7\'f5es |\par
+| 9 - Solicita\'e7\'f5es | 28 | \f4\u9989?\f2  \f0 | Envio, duplicidade, permiss\'f5es, recusar, cancelar, aprovar, an\'fancio vira indispon\'edvel, cancelamento autom\'e1tico |\par
+| 10 - Fotos | 10 | \f4\u9989?\f2  \f0 | Listagem, valida\'e7\'f5es, 404, leitura p\'fablica. Itens manuais \f3\u9197?\u-497?\f2  \f0 |\par
+| 11 - DELETE | 13 | \f4\u9989?\f2  \f0 | Exclus\'f5es com recursos tempor\'e1rios e confirma\'e7\'e3o de 404 |\par
+| 12 - Perfil ADMIN | 3 | \f3\u9197?\u-497?\f2  \f0 opcional | Listagem de usu\'e1rios e acesso de terceiros |\par
+\par
+#### Como reproduzir\par
+\par
+1. Suba o backend (`http://localhost:8081`).\par
+2. No Postman: **Import** \f5\u8594?\f2  \f0 arraste o arquivo da cole\'e7\'e3o.\par
+3. Bot\'e3o direito na cole\'e7\'e3o \f5\u8594?\f2  \f0 **Run collection**, na ordem das pastas.\par
+\par
+Ou, pela linha de comando:\par
+\par
+```bash\par
+npm install -g newman\par
+newman run MBF202602006.postman_collection.json\par
+```\par
+\par
+### Testes do aplicativo\par
+\par
+Fluxos a percorrer no app, com o backend rodando, para validar a integra\'e7\'e3o de ponta a ponta:\par
+\par
+| Fluxo | O que verificar | Resultado |\par
+| ----- | --------------- | --------- |\par
+| Cadastro com ViaCEP | CEP v\'e1lido preenche o endere\'e7o; CEP inv\'e1lido e inexistente exibem mensagem; conta \'e9 criada | \f1\u-10179?\u-8910?\f2  \f0 |\par
+| Login e sess\'e3o | Login correto entra no app; senha errada exibe erro; ao reabrir o app a sess\'e3o continua | \f1\u-10179?\u-8910?\f2  \f0 |\par
+| Anunciar um animal | Criar an\'fancio com categoria e fotos; aparece em "Meus an\'fancios" e em "Ado\'e7\'f5es" | \f1\u-10179?\u-8910?\f2  \f0 |\par
+| Busca e filtro | Buscar por nome e filtrar por porte na tela de ado\'e7\'f5es | \f1\u-10179?\u-8910?\f2  \f0 |\par
+| Solicitar ado\'e7\'e3o | Enviar solicita\'e7\'e3o com mensagem; mensagem vazia \'e9 bloqueada; n\'e3o \'e9 poss\'edvel solicitar o pr\'f3prio an\'fancio | \f1\u-10179?\u-8910?\f2  \f0 |\par
+| Aprovar e recusar | O anunciante aprova ou recusa; o an\'fancio fica indispon\'edvel ap\'f3s a aprova\'e7\'e3o | \f1\u-10179?\u-8910?\f2  \f0 |\par
+| Conversa | Iniciar conversa pelo detalhe, enviar e receber mensagens | \f1\u-10179?\u-8910?\f2  \f0 |\par
+| Editar e excluir | Editar an\'fancio, trocar fotos e excluir an\'fancio e categoria | \f1\u-10179?\u-8910?\f2  \f0 |\par
+| Erros de rede | Backend parado exibe mensagem clara de falha de conex\'e3o | \f1\u-10179?\u-8910?\f2  \f0 |\par
+\par
+---\par
+\par
+## \f1\u-10179?\u-8986?\f2  \f0 Entreg\'e1veis\par
+\par
+| # | Entreg\'e1vel | Situa\'e7\'e3o |\par
+| - | ---------- | -------- |\par
+| 1 | C\'f3digo-fonte completo (frontend React Native e backend) | \f4\u9989?\f2  \f0 |\par
+| 2 | Banco de dados (instru\'e7\'f5es de configura\'e7\'e3o e esquema) | \f4\u9989?\f2  \f0 (se\'e7\'e3o *Banco de dados*) |\par
+| 3 | Documenta\'e7\'e3o da API (endpoints, m\'e9todos, par\'e2metros, exemplos) | \f4\u9989?\f2  \f0 README + cole\'e7\'e3o do Postman |\par
+| 4 | README com instala\'e7\'e3o, configura\'e7\'e3o e execu\'e7\'e3o | \f4\u9989?\f2  \f0 |\par
+| 5 | Diagrama de arquitetura | \f4\u9989?\f2  \f0 (se\'e7\'e3o *Arquitetura*) |\par
+| 6 | V\'eddeo mostrando o aplicativo funcionando | \f1\u-10179?\u-8910?\f2  \f0 *link: ...* |\par
+| 7 | Relat\'f3rio de participa\'e7\'e3o | \f4\u9989?\f2  \f0 (se\'e7\'e3o abaixo) |\par
+\par
+---\par
+\par
+## \f1\u-10179?\u-8995?\f2  \f0 Relat\'f3rio de participa\'e7\'e3o\par
+\par
+| Integrante | Atividades no app mobile | Arquivos principais |\par
+| ---------- | ------------------------ | ------------------- |\par
+| Alexandre | Testes do app e documenta\'e7\'e3o | README.md |\par
+| Gustavo Rodrigues | Mensagens e conversas | ConversasScreen.js, ChatScreen.js |\par
+| Jo\'e3o Victor | Solicita\'e7\'f5es de ado\'e7\'e3o | SolicitacoesScreen.js |\par
+| Jos\'e9 Miguel | An\'fancios | CriarEditarAnuncioScreen.js |\par
+| Jos\'e9 Rodrigo | Login e cadastro | LoginScreen.js, CadastroUsuarioScreen.js |\par
+| Marco Bittencourt | Classes e categorias de animal | ViaCepService.js |\par
+\par
+---\par
+\par
+## \f3\u9888?\u-497?\f2  \f0 Limita\'e7\'f5es conhecidas\par
+\par
+- A busca e o filtro da tela de ado\'e7\'f5es rodam **no aparelho**, sobre os 20 an\'fancios mais recentes carregados; n\'e3o h\'e1 consulta ao backend por filtro nem pagina\'e7\'e3o infinita.\par
+- O chat atualiza ao abrir a conversa e ao enviar uma mensagem; n\'e3o h\'e1 atualiza\'e7\'e3o em tempo real.\par
+- Uma resposta `401` durante o uso exibe a mensagem de sess\'e3o expirada, mas o app n\'e3o redireciona sozinho para o login (isso s\'f3 ocorre ao reabrir o app).\par
+- A senha do MySQL est\'e1 no `application.properties` do backend. Antes de publicar, troque por vari\'e1vel de ambiente (ex.: `$\{DB_PASSWORD\}`) e altere a senha atual.\par
+- Excluir um usu\'e1rio que tenha conversas, solicita\'e7\'f5es ou an\'fancios \'e9 bloqueado pelo banco e a API responde 500; falta tratar a viola\'e7\'e3o de integridade (deveria ser 409).\par
+- A busca de an\'fancios com filtros combinados (`buscarComFiltros`) existe no service do backend, mas ainda n\'e3o tem endpoint.\par
+- N\'e3o h\'e1 Swagger/OpenAPI, Dockerfile nem testes unit\'e1rios em JUnit.\par
+\par
+---\par
+\par
+## \f1\u-10180?\u-8301?\f2  \f0 Finalidade acad\'eamica\par
+\par
+Projeto desenvolvido como atividade acad\'eamica para aplicar conhecimentos de desenvolvimento mobile, APIs REST, backend, banco de dados relacional, seguran\'e7a, testes e versionamento colaborativo.\par
+\par
+---\par
+\par
+**Conex\'e3o Pet \f1\u-10179?\u-9154?\f2  \emdash  Projeto acad\f0\'eamico**\lang22\par
+}
+ 
